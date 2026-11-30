@@ -2304,6 +2304,8 @@ function renderWeeklyNutritionForDay(dayIndex, status) {
 }
 
 async function loadWeeklyNutritionForUser(uid) {
+  const request = ++loadWeeklyNutritionForUser.request;
+  const requestedWeek = currentWeekId;
   const safeUid = String(uid || "").trim();
   if (!safeUid) {
     __weeklyNutritionPlanCache = null;
@@ -2312,18 +2314,27 @@ async function loadWeeklyNutritionForUser(uid) {
   }
 
   try {
-    const planDoc = await db.collection("athlete_plans").doc(safeUid).get();
-    const data = planDoc.exists ? (planDoc.data() || {}) : {};
-    const weekOk = String(data.serverWeekId || "") === String(currentWeekId || "");
+    const menuDoc = await db.collection("athlete_nutrition_daily").doc(safeUid + '_menu').get();
+    let data = {};
+    if (menuDoc.exists) {
+      data = menuDoc.data()?.nutritionMenu || {};
+    } else {
+      const legacy = await db.collection("athlete_plans").doc(safeUid).get();
+      data = legacy.exists ? (legacy.data() || {}) : {};
+    }
+    if (request !== loadWeeklyNutritionForUser.request || requestedWeek !== currentWeekId) return;
+    const weekOk = String(data.serverWeekId || "") === String(requestedWeek || "");
     const weeklyPlan = weekOk ? sanitizeWeeklyNutritionPlan(data.weeklyPlan || {}) : {};
     __weeklyNutritionPlanCache = { uid: safeUid, weeklyPlan };
   } catch (e) {
+    if (request !== loadWeeklyNutritionForUser.request || requestedWeek !== currentWeekId) return;
     console.warn("weekly nutrition load failed:", e?.message || e);
     __weeklyNutritionPlanCache = { uid: safeUid, weeklyPlan: {} };
   }
 
   if (typeof updateCycleColors === "function") updateCycleColors();
 }
+loadWeeklyNutritionForUser.request = 0;
 
 function expectedWeeklyCoreUserId() {
   try {
@@ -2544,16 +2555,14 @@ function getStatusQualityTargetsMap() {
 (function ensureWeekIdInUrl() {
   const u = new URL(location.href);
   const p = u.searchParams;
-  const fromCoach = p.get("fromCoach") === "1" || p.get("fromAdmin") === "1" || p.get("asAdmin") === "1";
   const requested = p.get("weekId");
   const requestedMonday = requested ? mondayOf(requested) : null;
   const currentMonday = getWeekID();
 
-  // Athlete view: always pin to current week so every new week requires a fresh match choice.
-  const shouldForceCurrent = !fromCoach && requestedMonday !== currentMonday;
-  const shouldFillMissing = !requested;
+  // An explicit week is a planning target, including in athlete view.
+  const shouldFillMissing = !requestedMonday;
 
-  if (shouldForceCurrent || shouldFillMissing) {
+  if (shouldFillMissing) {
     u.searchParams.set("weekId", currentMonday);
     history.replaceState({}, "", u.toString());
     currentWeekId = currentMonday;
@@ -4138,6 +4147,7 @@ window.currentAddVariantIndex = getStatusOccurrenceIndex(dayIndex, weekStatuses,
           addExerciseToStatus(btn, ex.name, stage, categoryName);
         });
 
+        if (window.PACExercisePreview) item.appendChild(window.PACExercisePreview(ex));
         item.appendChild(meta);
         item.appendChild(btn);
         list.appendChild(item);

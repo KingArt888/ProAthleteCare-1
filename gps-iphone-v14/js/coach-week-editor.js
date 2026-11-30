@@ -868,8 +868,11 @@ function _exerciseCanonicalKey(raw) {
 function setModeButtonsVisual() {
   const btnStd = document.getElementById("mode-standard");
   const btnCus = document.getElementById("mode-custom");
-  if (btnStd) btnStd.style.opacity = activeMode === "standard" ? "1" : ".6";
-  if (btnCus) btnCus.style.opacity = activeMode === "custom" ? "1" : ".6";
+  for (const [button, mode] of [[btnStd, "standard"], [btnCus, "custom"]]) {
+    if (!button) continue;
+    button.style.removeProperty("opacity");
+    button.setAttribute("aria-pressed", String(activeMode === mode));
+  }
 }
 
 function updateModeInUrl() {
@@ -1019,7 +1022,8 @@ const EXERCISE_I18N = {
 
 function localizeExerciseName(raw) {
   const lang = _weekLang();
-  const src = String(raw || "");
+  if (raw && typeof raw === 'object' && raw.name_i18n?.[lang]) return raw.name_i18n[lang];
+  const src = String((raw && typeof raw === 'object' ? raw.name : raw) || "");
   if (lang === "uk") return src;
   const key = _exerciseCanonicalKey(src);
   const mapped = EXERCISE_I18N[lang]?.[key];
@@ -1140,12 +1144,93 @@ function updateCycleColors() {
     });
 }
 
+function coachDoseText(key) {
+  const words = {
+    edit:['Дозування','Dose','Dosierung','Дозировка','Dosificación','Dosagem'],
+    sets:['Підходи','Sets','Sätze','Подходы','Series','Séries'],
+    reps:['Повторення','Repetitions','Wiederholungen','Повторения','Repeticiones','Repetições'],
+    sec:['Секунди','Seconds','Sekunden','Секунды','Segundos','Segundos'],
+    kg:['Вага, кг (0 — власна вага)','Load, kg (0 — bodyweight)','Last, kg (0 — Körpergewicht)','Вес, кг (0 — собственный вес)','Carga, kg (0 — peso corporal)','Carga, kg (0 — peso corporal)'],
+    rest:['Відпочинок, с','Rest, s','Pause, s','Отдых, с','Descanso, s','Descanso, s'],
+    intensity:['Інтенсивність, %1RM','Intensity, %1RM','Intensität, %1RM','Интенсивность, %1RM','Intensidad, %1RM','Intensidade, %1RM'],
+    save:['Зберегти чернетку','Save draft','Entwurf speichern','Сохранить черновик','Guardar borrador','Guardar rascunho'],
+    cancel:['Скасувати','Cancel','Abbrechen','Отмена','Cancelar','Cancelar'],
+    note:['Для цього призначення: порожня вага чи %1RM означає «невідомо». Зміна діє для всіх днів із цим MD-статусом у поточному шаблоні.','For this assignment: blank load or %1RM means unknown. Applies to all days with this MD status in the current template.','Leere Last oder %1RM bedeutet unbekannt. Gilt für alle Tage mit diesem MD-Status in der aktuellen Vorlage.','Пустой вес или %1RM означает «неизвестно». Изменение действует для всех дней с этим MD-статусом в текущем шаблоне.','Carga o %1RM vacíos: desconocidos. Se aplica a todos los días con este estado MD en la plantilla actual.','Carga ou %1RM vazios: desconhecidos. Aplica-se a todos os dias com este estado MD no modelo atual.'],
+    failed:['Не збережено на сервері. Перевірте дані й зв’язок та повторіть. Якщо план змінився, відкрийте форму знову.','Not saved on server. Check values and connection, then retry. Reopen if the plan changed.','Nicht auf dem Server gespeichert. Werte und Verbindung prüfen. Bei geändertem Plan erneut öffnen.','Не сохранено на сервере. Проверьте данные и связь, повторите. Если план изменился, откройте форму заново.','No guardado en el servidor. Compruebe datos y conexión. Reabra si cambió el plan.','Não guardado no servidor. Verifique dados e ligação. Reabra se o plano mudou.']
+  };
+  return words[key][Math.max(0, ['uk','en','de','ru','es','pt'].indexOf(_weekLang()))];
+}
+
+function coachDoseSummary(ex) {
+  const p = window.PACExerciseTask.resolve(ex).planned;
+  const amount = p.reps != null ? `${p.reps} ${coachDoseText('reps')}` : p.workSec != null ? `${p.workSec} ${coachDoseText('sec')}` : '—';
+  return `${p.sets ?? '—'} × ${amount} · kg: ${p.loadKg ?? '—'} · ${coachDoseText('rest')}: ${p.restSec ?? '—'} · %1RM: ${p.trainingPercent1RM ?? '—'}`;
+}
+
+function openCoachDose(status, itemId) {
+  if (!window.canEditWeek) return;
+  const data = getPlanDataFromLocal(), raw = data[`status_plan_${status}`];
+  const ex = (Array.isArray(raw) ? raw[0] : raw)?.exercises?.find(item => item.planItemId === itemId);
+  if (!ex) return;
+  const task = window.PACExerciseTask.resolve(ex);
+  if (task.mode !== 'gym' || ex.drillId || ex.tacticalDrill) return;
+  const owner = templateOwnerCoachId(), week = currentWeekId, mode = activeMode;
+  let expected = JSON.stringify(ex);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'coach-dose-dialog';
+  const heading = document.createElement('h3'); heading.id = 'coach-dose-title'; heading.textContent = localizeExerciseName(ex);
+  dialog.setAttribute('aria-labelledby', heading.id);
+  const note = document.createElement('p'); note.textContent = coachDoseText('note');
+  const form = document.createElement('form'), fields = {};
+  const add = (key, label, value, min, max, optional = false, step = '1') => {
+    const wrap = document.createElement('label'), input = document.createElement('input');
+    wrap.textContent = label; input.name = key; input.type = 'number'; input.min = min; input.max = max; input.step = step;
+    input.required = !optional; input.value = value ?? ''; fields[key] = input; wrap.append(input); form.append(wrap);
+  };
+  const p = task.planned;
+  add('sets', coachDoseText('sets'), p.sets, 1, 100);
+  const unitLabel = document.createElement('label'), unit = document.createElement('select');
+  unitLabel.textContent = coachDoseText('edit'); unit.name = 'unit';
+  for (const key of ['reps','sec']) unit.add(new Option(coachDoseText(key), key));
+  unit.value = p.reps != null ? 'reps' : p.workSec != null ? 'sec' : 'reps'; unitLabel.append(unit); form.append(unitLabel);
+  add('amount', coachDoseText(unit.value), p.reps ?? p.workSec, 1, unit.value === 'sec' ? 7200 : 1000);
+  unit.onchange = () => {fields.amount.parentNode.firstChild.nodeValue = coachDoseText(unit.value); fields.amount.max = unit.value === 'sec' ? 7200 : 1000; fields.amount.value = '';};
+  add('loadKg', coachDoseText('kg'), p.loadKg, 0, 1000, true, 'any');
+  add('restSec', coachDoseText('rest'), p.restSec, 0, 7200);
+  add('percent1RM', coachDoseText('intensity'), p.trainingPercent1RM, 1, 100, true, 'any');
+  const error = document.createElement('p'); error.setAttribute('role','alert');
+  const save = document.createElement('button'); save.type = 'submit'; save.textContent = coachDoseText('save');
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = coachDoseText('cancel'); cancel.onclick = () => dialog.close();
+  form.append(error, save, cancel); dialog.append(heading, note, form); document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove());
+  let saving = false;
+  dialog.addEventListener('cancel', event => {if (saving) event.preventDefault();});
+  form.onsubmit = async event => {
+    event.preventDefault(); if (saving) return;
+    saving = true; save.disabled = cancel.disabled = true; error.textContent = '';
+    try {
+      if (!window.canEditWeek || owner !== templateOwnerCoachId() || week !== currentWeekId || mode !== activeMode) throw Error('PLAN_CHANGED_REOPEN');
+      const values = {unit: unit.value};
+      for (const [key,input] of Object.entries(fields)) values[key] = input.value === '' ? null : Number(input.value);
+      const next = window.PACExerciseTask.editGymPlan(getPlanDataFromLocal(), {variantKey:status,variantIndex:0}, itemId, values, expected);
+      setPlanDataToLocal(next);
+      const block = next[`status_plan_${status}`];
+      expected = JSON.stringify((Array.isArray(block) ? block[0] : block).exercises.find(item => item.planItemId === itemId));
+      clearTimeout(_draftSaveTimer);
+      await saveDraftToTemplates();
+      updateCycleColors(); dialog.close();
+    } catch (e) { console.error('Coach dose save failed', e); error.textContent = coachDoseText('failed'); }
+    finally {saving = false; save.disabled = cancel.disabled = false;}
+  };
+  dialog.showModal();
+}
+
 function renderExercisesByStatus(dayIndex, status) {
   
   const container = document.querySelector(`.task-day-container[data-day-index="${dayIndex}"]`);
   if (!container) return;
 
-  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  const data = getPlanDataFromLocal();
 
   // ✅ підтримка двох форматів:
   // 1) { exercises: [] }
@@ -1177,7 +1262,10 @@ function renderExercisesByStatus(dayIndex, status) {
     stageExs.forEach(ex => {
       html += `
         <div class="exercise-item" style="display:flex; justify-content:space-between; background:#111; margin:2px 0; padding:5px;">
-          <span style="font-size:0.8rem;">${escapeHtml(localizeExerciseName(ex.name))}</span>
+          <span style="font-size:0.8rem;">${escapeHtml(localizeExerciseName(ex))}
+            <small style="display:block;color:#bbb">${escapeHtml(coachDoseSummary(ex))}</small>
+          </span>
+          ${window.canEditWeek && window.PACExerciseTask.resolve(ex).mode === 'gym' && !ex.drillId && !ex.tacticalDrill ? `<button type="button" class="coach-dose-edit" data-item="${escapeHtml(ex.planItemId)}">${escapeHtml(coachDoseText('edit'))}</button>` : ''}
           <button
             type="button"
             class="remove-ex-btn"
@@ -1200,6 +1288,10 @@ function renderExercisesByStatus(dayIndex, status) {
 
   html += '</div>';
   container.innerHTML = html;
+
+  container.querySelectorAll('.coach-dose-edit').forEach(button => {
+    button.addEventListener('click', () => openCoachDose(status, button.dataset.item));
+  });
 
   container.querySelectorAll('.remove-ex-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1276,7 +1368,7 @@ window.openExerciseModal = function (status, stage) {
 
                 const nameSpan = document.createElement('span');
                 nameSpan.className = "modal-exercise-name";
-                nameSpan.textContent = localizeExerciseName(ex.name);
+                nameSpan.textContent = localizeExerciseName(ex);
                 meta.appendChild(nameSpan);
 
                 const zonesTxt = coachFormatExerciseZonesCompact(ex);
@@ -1298,6 +1390,7 @@ window.openExerciseModal = function (status, stage) {
                     addExerciseToStatus(btn, ex.name, stage, categoryName);
                 });
 
+                item.appendChild(window.PACExercisePreview(ex));
                 item.appendChild(meta);
                 item.appendChild(btn);
                 list.appendChild(item);

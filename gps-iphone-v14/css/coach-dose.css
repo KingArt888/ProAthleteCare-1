@@ -1,0 +1,29 @@
+.coach-dose-dialog{box-sizing:border-box;width:min(540px,calc(100vw - 24px));max-height:90dvh;overflow:auto;padding:22px;border:1px solid #a58520;border-radius:16px;background:#151515;color:#eee}
+.coach-dose-dialog::backdrop{background:#000b}
+.coach-dose-dialog h3{color:#ffc72c;margin-top:0}
+.coach-dose-dialog p{font-size:13px;line-height:1.5}
+.coach-dose-dialog form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.coach-dose-dialog label{display:grid;gap:6px;font-size:13px}
+.coach-dose-dialog input,.coach-dose-dialog select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #666;border-radius:8px;background:#222;color:#fff;font:inherit}
+.coach-dose-dialog [role=alert]{grid-column:1/-1;color:#ffb2b2;margin:0}
+.exercise-item{gap:6px;align-items:center;flex-wrap:wrap}
+@media(max-width:420px){.coach-dose-dialog{padding:16px}.coach-dose-dialog form{grid-template-columns:1fr}}
+
+/* Media is loaded on demand; list thumbnails use the existing video posters. */
+#exercise-list-container .modal-exercise-item{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:12px}
+#exercise-list-container .modal-exercise-meta{min-width:0;overflow-wrap:anywhere}
+.coach-exercise-preview-icon{position:relative;width:112px;height:76px;padding:0!important;overflow:hidden;flex-shrink:0}
+.coach-exercise-preview-icon img{display:block;width:100%;height:100%;object-fit:contain;background:#111}
+.coach-exercise-preview-icon svg{display:block;width:100%;height:100%}
+.coach-exercise-preview-icon .coach-inline-motion{position:absolute;inset:0;width:100%;height:100%;border:0;background:#111;object-fit:contain;pointer-events:none}
+.coach-exercise-preview-icon iframe.coach-inline-motion{width:640px;height:430px;transform:scale(.175);transform-origin:top left}
+.coach-exercise-preview-play{z-index:1}
+@media(max-width:540px){.coach-exercise-preview-icon iframe.coach-inline-motion{transform:scale(.125)}}
+.coach-video-dialog--drill{width:min(1050px,calc(100vw - 24px))}
+.coach-video-dialog iframe{display:block;width:100%;height:65dvh;border:0;background:#111}
+.coach-exercise-preview-play{position:absolute;bottom:4px;right:4px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#111d;color:#ffc72c;font-size:12px}
+.coach-video-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 24px));max-height:90dvh;overflow:auto;background:#151515;color:#eee;border:1px solid #a58520;border-radius:16px;padding:18px}
+.coach-video-dialog::backdrop{background:#000c}
+.coach-video-dialog h3{margin:0 0 12px;color:#ffc72c}
+.coach-video-dialog video{display:block;width:100%;max-height:65dvh;background:#000}
+@media(max-width:540px){#exercise-list-container .modal-exercise-item{grid-template-columns:80px minmax(0,1fr);gap:8px}.coach-exercise-preview-icon{width:80px;height:64px}#exercise-list-container .modal-exercise-add-btn{grid-column:2;justify-self:start}}

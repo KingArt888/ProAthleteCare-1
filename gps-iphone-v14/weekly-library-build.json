@@ -1,0 +1,747 @@
+{
+  "build": "weekly-library-20261130-v1",
+  "builtAt": "2026-11-30T07:49:49.421Z",
+  "base": "/ProAthleteCare-1/gps-iphone-v14/",
+  "files": [
+    {
+      "file": "pages/weekly-individual.html",
+      "bytes": 12659,
+      "sha256": "e5c36151e5cfe1cbf428d4224927fa3a2423cc953a04d457c0fa8fb58b34b114"
+    },
+    {
+      "file": "pages/coach-week-editor.html",
+      "bytes": 15310,
+      "sha256": "6d4736c8ddfd0e7915e30b326b9ecd4043a0d493f851db2d31033d5b10a1dc9e"
+    },
+    {
+      "file": "js/weekly-individual.js",
+      "bytes": 283411,
+      "sha256": "5eadcbb3ece2445ce13990fb0889101799ad197c49bfd95f0369ea9b75717695"
+    },
+    {
+      "file": "js/coach-week-editor.js",
+      "bytes": 71082,
+      "sha256": "9ebfa3fd9567b31a7a00866f3bc0acc1255972c8e82d8bb7c251f9aa81f55a97"
+    },
+    {
+      "file": "js/exercise_library.js",
+      "bytes": 64864,
+      "sha256": "b5538ce654655481c8dc6b76168daa90ecbc123a7750e144ac96793d09a72fc8"
+    },
+    {
+      "file": "js/exercise-library-content.js",
+      "bytes": 78252,
+      "sha256": "82e7497ac1050050541b7717a503577b9aec081c8d66e5d5dffd81fbf1e2e3c4"
+    },
+    {
+      "file": "js/exercise-task.js",
+      "bytes": 18538,
+      "sha256": "a13ef7e9e147a80a72f2b741859de78848ebe2d915d54b67a7a421718c3eea9d"
+    },
+    {
+      "file": "js/exercise-picker-preview.js",
+      "bytes": 7582,
+      "sha256": "c7394e2f5c9229c39c6387d5385c041a1f06c56590b832c2ede3ee7b0d0a1b54"
+    },
+    {
+      "file": "css/buttons.css",
+      "bytes": 4079,
+      "sha256": "cac62f897e258b6c63d46a621bca6e82ce4a9f1eb37d12273ce859cf422512a4"
+    },
+    {
+      "file": "css/coach-dose.css",
+      "bytes": 2964,
+      "sha256": "30b8b5a7968a92ec98d7ea0205863ca0710281c53d036e2012c4bf0593057ac8"
+    },
+    {
+      "file": "assets/videos/library/90-90-hip-switch.jpg",
+      "bytes": 122140,
+      "sha256": "49fd5962030f05fbb399b7be62e1a393eb290798866093c05e05cd23e4ae119b"
+    },
+    {
+      "file": "assets/videos/library/90-90-hip-switch.mp4",
+      "bytes": 4065974,
+      "sha256": "19d8b597845f50a2f422ebba793171a08609e21cb9db965f050bc7a053890783"
+    },
+    {
+      "file": "assets/videos/library/ab-wheel-rollout.jpg",
+      "bytes": 128212,
+      "sha256": "2a207d562ec7e68b1914eb03702404ee55735d2b2845fe2a162f37497f0614c1"
+    },
+    {
+      "file": "assets/videos/library/ab-wheel-rollout.mp4",
+      "bytes": 2551775,
+      "sha256": "e86bde717e60797ceba665bea5ef8d40a9d09d45036a9edbe3f246050d72969d"
+    },
+    {
+      "file": "assets/videos/library/arm-drive-drill.jpg",
+      "bytes": 71497,
+      "sha256": "7bb83868ac9416945e672d3252c7b1aed1c6bf9b410e2ee76d2cb7d3ba513921"
+    },
+    {
+      "file": "assets/videos/library/arm-drive-drill.mp4",
+      "bytes": 2401057,
+      "sha256": "f0c86c32823ebb7ccc6fe2b4e6d06e00ac3c3e8352edd6dddcc562d8c4023a27"
+    },
+    {
+      "file": "assets/videos/library/barbell-bent-over-row.jpg",
+      "bytes": 81363,
+      "sha256": "5f2edd9c668ca7692683b87c56df291153d049b585db268bd2d45e00074fcbba"
+    },
+    {
+      "file": "assets/videos/library/barbell-bent-over-row.mp4",
+      "bytes": 2834836,
+      "sha256": "b2014bb4e00e2f5055c4a9768b4b035bb9fdba696e2c794a1def53b79b0595db"
+    },
+    {
+      "file": "assets/videos/library/barbell-front-squat.jpg",
+      "bytes": 69684,
+      "sha256": "b910f54c8ab89587b55eeb11a2e9e195af4239ca7ca8494f0433a2dbfc86cec5"
+    },
+    {
+      "file": "assets/videos/library/barbell-front-squat.mp4",
+      "bytes": 2474361,
+      "sha256": "5752b86414b3ba46cc5667e71c165fd87c783baa53c4b6127cb9bf6c1d17ab24"
+    },
+    {
+      "file": "assets/videos/library/barbell-romanian-deadlift-strength.jpg",
+      "bytes": 81865,
+      "sha256": "2f5c57017ba202429e0ec54c8826a81c7fa1d1fe63ba4476dd4e0e71b7f1567d"
+    },
+    {
+      "file": "assets/videos/library/barbell-romanian-deadlift-strength.mp4",
+      "bytes": 2544386,
+      "sha256": "276ac3b7f36b01ad3743f662b27882f8e7ed5d7f2944cdf11ae162decc761bce"
+    },
+    {
+      "file": "assets/videos/library/bench-side-plank.jpg",
+      "bytes": 81989,
+      "sha256": "6a4b2b4af2c52d8aa264227e2ffd3e5d772f28c4f6f0df3c09390ca37a29f7e1"
+    },
+    {
+      "file": "assets/videos/library/bench-side-plank.mp4",
+      "bytes": 2518566,
+      "sha256": "89238a012faeffce6fb82d314e62d566b6e09431a4a20a3b51a4b17782750351"
+    },
+    {
+      "file": "assets/videos/library/copenhagen-plank-adductor-raise.jpg",
+      "bytes": 134433,
+      "sha256": "86cda6e5e5f0dca28ec7687d7467f503b4c790640b59f73e5ecadfbc172a8e2d"
+    },
+    {
+      "file": "assets/videos/library/copenhagen-plank-adductor-raise.mp4",
+      "bytes": 2598760,
+      "sha256": "687a450c8f98d41c81d84f819fe43c49b365610dc7402af1be566f489d880ddb"
+    },
+    {
+      "file": "assets/videos/library/copenhagen-plank-hip-lift.jpg",
+      "bytes": 137142,
+      "sha256": "7152c24f123c50baa67b05429323d164363ff3114bf69ab703687360a3df3a47"
+    },
+    {
+      "file": "assets/videos/library/copenhagen-plank-hip-lift.mp4",
+      "bytes": 2613161,
+      "sha256": "0c891484dc1b80fc1f99916ad868287d0ba9edcbaf22a3f59b8893eca7914974"
+    },
+    {
+      "file": "assets/videos/library/cossack-squat-dynamic-mobility.jpg",
+      "bytes": 113360,
+      "sha256": "7f6477c1065fe7d2e454a2379b0cbd8b310fb7c683ac05a3cf7afbdbe0146f41"
+    },
+    {
+      "file": "assets/videos/library/cossack-squat-dynamic-mobility.mp4",
+      "bytes": 2515557,
+      "sha256": "803d5f950be2475146c50d4f0dbd9a250c7117595b35d99001f40df6ee9973e4"
+    },
+    {
+      "file": "assets/videos/library/dead-bug-core-control.jpg",
+      "bytes": 79574,
+      "sha256": "12c9c6f86993ae858c7a6b07c5e0ba116e5988bfad67728ff86770070e581ca5"
+    },
+    {
+      "file": "assets/videos/library/dead-bug-core-control.mp4",
+      "bytes": 2268840,
+      "sha256": "01ea2856dac9504f8069339536f84fd478794f1f25f1f469412dacdbbe72e44c"
+    },
+    {
+      "file": "assets/videos/library/deep-squat-thoracic-rotation-reach.jpg",
+      "bytes": 107995,
+      "sha256": "ed44211943b0b3208637f699b08b855fee94525134f76adc1d1301b4a8fe5d25"
+    },
+    {
+      "file": "assets/videos/library/deep-squat-thoracic-rotation-reach.mp4",
+      "bytes": 1908404,
+      "sha256": "d07e9c3f112ea763f7c943ce9aa11f1a802fff53d6d8195edecefad721b9fd35"
+    },
+    {
+      "file": "assets/videos/library/dual-ball-reaction-drill.jpg",
+      "bytes": 84190,
+      "sha256": "f0d38e332f8d8fc4da76f9bf51d4f579af209fdded6de8036917e1275ca82b25"
+    },
+    {
+      "file": "assets/videos/library/dual-ball-reaction-drill.mp4",
+      "bytes": 2410640,
+      "sha256": "4c042c3b21b722a5f57b043c3594cacccf57ab8e404944430a5e592690eea244"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-bench-press.jpg",
+      "bytes": 79762,
+      "sha256": "965d81aa23eca772a3e080f9edc6a5fed59d7a4ca38aba2b877874a29ad46193"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-bench-press.mp4",
+      "bytes": 2290137,
+      "sha256": "78cd889ea2c4544314c307c57b3c171e6f32257a99e6060f252bb755d2e2904e"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-forward-lunge-in-place.jpg",
+      "bytes": 76288,
+      "sha256": "4a4af6baf49985b730ac9dc34fdc2d531e4dda6db54b4801022158d90446112e"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-forward-lunge-in-place.mp4",
+      "bytes": 2240702,
+      "sha256": "8af9dfe0b755d72e96243d838ee7d0c1acc02901fc7425a4c84d8fe4eb1cb97d"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-goblet-squat.jpg",
+      "bytes": 79462,
+      "sha256": "4fb067f55ab515aaad22332be44ca7391f40d86e8e9b84873c3a970d77eb5d2a"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-goblet-squat.mp4",
+      "bytes": 2489052,
+      "sha256": "2a43f56e40b45dac7b43a1c790c822929e6930a5e4e0b99e8788a4103e5c966b"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-reverse-lunge.jpg",
+      "bytes": 81634,
+      "sha256": "02aa321e15cd895cb47df8389432889a3ccbe72394b62ee90d02dd6b58e5f9af"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-reverse-lunge.mp4",
+      "bytes": 2480686,
+      "sha256": "789bb192c5b1d75ed051750babd79a86d699803f6ba998991cff9f7dc3017ad6"
+    },
+    {
+      "file": "assets/videos/library/dynamic-arm-raises.jpg",
+      "bytes": 80747,
+      "sha256": "1772306d1c9f79df2b891968c196b029dc0ab24ca4da5a602eac6436c7cc36a2"
+    },
+    {
+      "file": "assets/videos/library/dynamic-arm-raises.mp4",
+      "bytes": 1967643,
+      "sha256": "64327cf547ca93e8a8133da5d7adfa923fd95c86175b0509752e74e40f1ace5c"
+    },
+    {
+      "file": "assets/videos/library/dynamic-inchworm-walkout.jpg",
+      "bytes": 120072,
+      "sha256": "82b43463a1bcb145d0f3e157344e16b51d97f65fe092243735cbe6142d7cb2f7"
+    },
+    {
+      "file": "assets/videos/library/dynamic-inchworm-walkout.mp4",
+      "bytes": 2583018,
+      "sha256": "859e986e427b116254347688daed39fb28552f50e41fdb780dc293f9890c4747"
+    },
+    {
+      "file": "assets/videos/library/dynamic-shoulder-activation-hinge.jpg",
+      "bytes": 73995,
+      "sha256": "5e3053fadcc3de42ad6363d15b1d67f7cb321afc81da0e11d9a16b8e585e2ec6"
+    },
+    {
+      "file": "assets/videos/library/dynamic-shoulder-activation-hinge.mp4",
+      "bytes": 2584513,
+      "sha256": "db702a6604ec2c7c4b870e5fc4a2590f12d87c8dc5b6b750f708555847d96a4b"
+    },
+    {
+      "file": "assets/videos/library/elbow-plank.jpg",
+      "bytes": 88986,
+      "sha256": "a7e55e50f2b7d60ae0b738cc4550384383994ec7a55b94b6a6a0d5c7b97d3c71"
+    },
+    {
+      "file": "assets/videos/library/elbow-plank.mp4",
+      "bytes": 2527353,
+      "sha256": "4d63bcfd4fa7812bf02f0923c1271d4760e4308954c6dac1654b2f137f3f1e8c"
+    },
+    {
+      "file": "assets/videos/library/forward-lunge-continuous-tension.jpg",
+      "bytes": 81051,
+      "sha256": "cd0729b095c47ca51bbe833ec0d61096443dde558d19893bb9a876785df3f227"
+    },
+    {
+      "file": "assets/videos/library/forward-lunge-continuous-tension.mp4",
+      "bytes": 2478039,
+      "sha256": "333b123b3f1cab0574b991b2017e45288e56b56e1594ade057520b65d3acb30a"
+    },
+    {
+      "file": "assets/videos/library/forward-step-balance-lunge.jpg",
+      "bytes": 72453,
+      "sha256": "5979e58d935eeff1303e46f312a03c7bd362cef38afc563dab9346ed51235f0a"
+    },
+    {
+      "file": "assets/videos/library/forward-step-balance-lunge.mp4",
+      "bytes": 2765881,
+      "sha256": "8a8f23c2fd36e85d22d13a1aa05ceaa0ecf195bc24f442256931ed0a6fd83a1e"
+    },
+    {
+      "file": "assets/videos/library/front-foot-elevated-split-squat.jpg",
+      "bytes": 84594,
+      "sha256": "c64ec4ed471139759072e50d05be23224fa51dc52a519b4c3046a8195996586c"
+    },
+    {
+      "file": "assets/videos/library/front-foot-elevated-split-squat.mp4",
+      "bytes": 2762837,
+      "sha256": "f5cf997b599265023e1c3ce4d236ee899d6b8ab28d66d06f9dbc2cf32f3f7de7"
+    },
+    {
+      "file": "assets/videos/library/glute-ball-release.jpg",
+      "bytes": 80465,
+      "sha256": "323cd411f4c427ae4f1693d37945941a9d6131ccc42d2cc386a7bd21c17eeb80"
+    },
+    {
+      "file": "assets/videos/library/glute-ball-release.mp4",
+      "bytes": 2549479,
+      "sha256": "27ac94466baede2ded314b00bb7aa8960796b90ab5ab5bbbdce08158abb36182"
+    },
+    {
+      "file": "assets/videos/library/glute-bridge-activation.jpg",
+      "bytes": 83432,
+      "sha256": "8d036c7c76cb12b511995afa94826a4e8f24ff54b25149359749a562fe5b875b"
+    },
+    {
+      "file": "assets/videos/library/glute-bridge-activation.mp4",
+      "bytes": 2277756,
+      "sha256": "8de97a94eedc0e7e94e899b12bdd0845980b5c9d1725d005f71f8d6f940ac714"
+    },
+    {
+      "file": "assets/videos/library/half-kneeling-hip-flexor-mobilization.jpg",
+      "bytes": 127693,
+      "sha256": "0a5133afded31fc7223bdaed90722be0a54eeb9753517a622269e34b84fcd6f1"
+    },
+    {
+      "file": "assets/videos/library/half-kneeling-hip-flexor-mobilization.mp4",
+      "bytes": 2627430,
+      "sha256": "a10a11fe54452b89dfec6133dbdd4801449ae2fcc541f2dacdf81c51a4981b77"
+    },
+    {
+      "file": "assets/videos/library/hip-hinge-activation-barbell.jpg",
+      "bytes": 78211,
+      "sha256": "f3f5e53330743fa529c3267e75f81952f21ba2e251f7eb71e9a3711325eb9456"
+    },
+    {
+      "file": "assets/videos/library/hip-hinge-activation-barbell.mp4",
+      "bytes": 2694361,
+      "sha256": "80da54418976e0898c181c930389b8c08fbaf026814ab468681f026d91da779a"
+    },
+    {
+      "file": "assets/videos/library/isometric-lunge-with-arm-drive.jpg",
+      "bytes": 83359,
+      "sha256": "3bcd39641c27d6451fbd559b48d9b9bd833d8ee8c3e3261849b812770da96634"
+    },
+    {
+      "file": "assets/videos/library/isometric-lunge-with-arm-drive.mp4",
+      "bytes": 2420992,
+      "sha256": "52930bf9e330c0878948277bc98c49dfb7d88af0a2f89e934ee44b26fc655ca3"
+    },
+    {
+      "file": "assets/videos/library/knee-drive.jpg",
+      "bytes": 73220,
+      "sha256": "dbb8c1f8e8623e52abc3ef939e5e83451db64330988758af636db732d77c5891"
+    },
+    {
+      "file": "assets/videos/library/knee-drive.mp4",
+      "bytes": 2350588,
+      "sha256": "ebb3b2a8f6baa3bd534c186dcf52a5efda0a44980f4cdc89fd4386ddef872b65"
+    },
+    {
+      "file": "assets/videos/library/kneeling-ab-wheel-rollout-full-extension.jpg",
+      "bytes": 127792,
+      "sha256": "595b9a67a266f0ac456751f053ce329d6c25df0917f0963a69596157e41c83d2"
+    },
+    {
+      "file": "assets/videos/library/kneeling-ab-wheel-rollout-full-extension.mp4",
+      "bytes": 2589198,
+      "sha256": "da5958e681e0f599d58f53d570965372c7a1415c85b664c8e971b4634f0ea299"
+    },
+    {
+      "file": "assets/videos/library/lateral-bound-power-drill.jpg",
+      "bytes": 62885,
+      "sha256": "cdefe79c4c7063a3c847b9405c37320e37a2ee5aa94be8fc6e0a55c01466642d"
+    },
+    {
+      "file": "assets/videos/library/lateral-bound-power-drill.mp4",
+      "bytes": 2347827,
+      "sha256": "3d43f4a3d7ac21365fc529340eb1a0cf26e86061355d13c8c3d2560f5a1a4556"
+    },
+    {
+      "file": "assets/videos/library/lateral-shuffle.jpg",
+      "bytes": 71326,
+      "sha256": "61750da84b42a03eb5273cd07ca3e556997c47b8128f95be065349f8fe00afb5"
+    },
+    {
+      "file": "assets/videos/library/lateral-shuffle.mp4",
+      "bytes": 2645469,
+      "sha256": "c1c0542fdbea48845efa4bce4dd91a2dc0b48cda7e11659c18cb5ba7dba9ea65"
+    },
+    {
+      "file": "assets/videos/library/lateral-skater-jumps.jpg",
+      "bytes": 78394,
+      "sha256": "ced88a40450eea8105f49142ee231c1f04cb9078b14aba2531305c5a55936257"
+    },
+    {
+      "file": "assets/videos/library/lateral-skater-jumps.mp4",
+      "bytes": 2474992,
+      "sha256": "f2a4fa01a6fa05bcd302c518567bc4264faf4751a5b43e3397e6022e8e174399"
+    },
+    {
+      "file": "assets/videos/library/mini-band-lateral-shuffle.jpg",
+      "bytes": 72796,
+      "sha256": "0be5ff510f50690cc5aa384671ac689827b1d5fd3fde891dca15b667302a255d"
+    },
+    {
+      "file": "assets/videos/library/mini-band-lateral-shuffle.mp4",
+      "bytes": 2655204,
+      "sha256": "35687f2bb85c10b1ca1958895c93e8ef930ba7cb7d611b4c10d772ca8f97c29d"
+    },
+    {
+      "file": "assets/videos/library/multi-ball-coordination-drill.jpg",
+      "bytes": 78071,
+      "sha256": "e31b2eaf17157e1e645865247bb086f47fde8460fb1f433423e91b8fdeafe820"
+    },
+    {
+      "file": "assets/videos/library/multi-ball-coordination-drill.mp4",
+      "bytes": 2370997,
+      "sha256": "b1925e5a0789b33335905f49b9c3fedf79f0373a060c916bf4b1a0b9a5e0509f"
+    },
+    {
+      "file": "assets/videos/library/nordic-hamstring-curl.jpg",
+      "bytes": 119527,
+      "sha256": "5e297a6bd2c7221f79b05ce78bfd63026d3e828f59356d8ae72ce10e3bf1a624"
+    },
+    {
+      "file": "assets/videos/library/nordic-hamstring-curl.mp4",
+      "bytes": 2576014,
+      "sha256": "69d4ce3fe398e58707edda8681eda5c72f447294ba819ec966c26dc4d02d70c0"
+    },
+    {
+      "file": "assets/videos/library/offset-goblet-squat.jpg",
+      "bytes": 74704,
+      "sha256": "b263ecbc1a4b072fa31c4b81a607a4da626b95a5b41dbb43c031e2271e362b9f"
+    },
+    {
+      "file": "assets/videos/library/offset-goblet-squat.mp4",
+      "bytes": 2450747,
+      "sha256": "ebfe1d396eb7638285a47edf541b11eef45b4b42d41605385fa743ec261a0c89"
+    },
+    {
+      "file": "assets/videos/library/offset-load-forward-lunge.jpg",
+      "bytes": 83872,
+      "sha256": "c7418cd274eb476826010afb633242ea5c4818f19807d2a430823044f5f9bb01"
+    },
+    {
+      "file": "assets/videos/library/offset-load-forward-lunge.mp4",
+      "bytes": 2471779,
+      "sha256": "68a2b0328586c406f83c62b253fd496cf2406187f296b0658bbce1dc0208df58"
+    },
+    {
+      "file": "assets/videos/library/prone-scapular-retraction-hold.jpg",
+      "bytes": 88105,
+      "sha256": "469b8a5679fef7fa171cbcec84396658cc79dd531731e55820861c793c0a6288"
+    },
+    {
+      "file": "assets/videos/library/prone-scapular-retraction-hold.mp4",
+      "bytes": 2991721,
+      "sha256": "dc0ffd6abe1f32ff254f55d88c8f4018b0d8a4b47518fe6e1042ce5cbccc81ff"
+    },
+    {
+      "file": "assets/videos/library/proximal-hamstring-ball-release.jpg",
+      "bytes": 82634,
+      "sha256": "ee49e0263f1b0a3c1d5efd6736dde31c88f06751c2db843cd052bfaae0d896a4"
+    },
+    {
+      "file": "assets/videos/library/proximal-hamstring-ball-release.mp4",
+      "bytes": 2545525,
+      "sha256": "b329b4724597ce2f1947ce978fa5a73128ea60ee7961877a78a77eabc7ce2dfb"
+    },
+    {
+      "file": "assets/videos/library/pull-ups.jpg",
+      "bytes": 70625,
+      "sha256": "1d8af5b7c4b125253ab08b26100fe8184239a1ae6be89569c553547373dfe7a5"
+    },
+    {
+      "file": "assets/videos/library/pull-ups.mp4",
+      "bytes": 1335326,
+      "sha256": "4e581fddadccb8c7abd848c4c11e51c51893a9d4459a4888c255b49f84461653"
+    },
+    {
+      "file": "assets/videos/library/quadruped-thoracic-rotation.jpg",
+      "bytes": 121236,
+      "sha256": "7e6baab557866f491ed05bd48a11e281763e28b36c1261e224aafb0c6f7c8532"
+    },
+    {
+      "file": "assets/videos/library/quadruped-thoracic-rotation.mp4",
+      "bytes": 2565622,
+      "sha256": "5c5bdcb406d8cd370d7d7ddee45df4af65c11cbc3696c4633063e5ba009fd8f0"
+    },
+    {
+      "file": "assets/videos/library/reactive-lateral-box-jump-with-rotation.jpg",
+      "bytes": 74130,
+      "sha256": "2a51ef64b2eef84a3aae1ffc2314333bfead5886462a61e11b16789a8d66bf28"
+    },
+    {
+      "file": "assets/videos/library/reactive-lateral-box-jump-with-rotation.mp4",
+      "bytes": 2398806,
+      "sha256": "ab18faaaa5c8ce3fb5d1ca106cfa4d23b331f90719f168d30afc83fe784c7984"
+    },
+    {
+      "file": "assets/videos/library/repeated-single-leg-hops.jpg",
+      "bytes": 71945,
+      "sha256": "c90a918e8b5614ae019d3d6dc9d96362db92d876f0be386ba44705975a82eef4"
+    },
+    {
+      "file": "assets/videos/library/repeated-single-leg-hops.mp4",
+      "bytes": 2489486,
+      "sha256": "eb4f011877b6388b51518bd7f3ee623b9ca2dd2523833df31033b0f7fde779e2"
+    },
+    {
+      "file": "assets/videos/library/resisted-alternating-knee-drive.jpg",
+      "bytes": 73561,
+      "sha256": "bc27b1d95f1008f11cfdb667cca4592e54589920dfdca2fad6af5df80679acd3"
+    },
+    {
+      "file": "assets/videos/library/resisted-alternating-knee-drive.mp4",
+      "bytes": 2391156,
+      "sha256": "22fcc41b2831966731c0723b337487f01b85abeccdac834c9d6174d8b383d58f"
+    },
+    {
+      "file": "assets/videos/library/resisted-high-knee-run.jpg",
+      "bytes": 69392,
+      "sha256": "4e3bd18fd80b6773dc1c2db1e1729819b57e83bbc1acd3a1995e3f6cec3ab369"
+    },
+    {
+      "file": "assets/videos/library/resisted-high-knee-run.mp4",
+      "bytes": 2396905,
+      "sha256": "3deaf6448056c1f1eab266c539c72a57737ab56c5a117d46149a5d980d46613b"
+    },
+    {
+      "file": "assets/videos/library/resisted-running-drill-single-leg.jpg",
+      "bytes": 80101,
+      "sha256": "a1d4278d52bcc02604dc515fd8964326b5acac46abdbdb61baf095c249e00515"
+    },
+    {
+      "file": "assets/videos/library/resisted-running-drill-single-leg.mp4",
+      "bytes": 2385476,
+      "sha256": "cd7a9ca13af3098e96011099d1ed09842ced366d9667a5498dd0ac92787f4501"
+    },
+    {
+      "file": "assets/videos/library/resisted-split-stance-drive.jpg",
+      "bytes": 88709,
+      "sha256": "d7b05e77b13ac84715c4c7c54daca80f72ff0347a36ac003e5b811f0e7f89bf8"
+    },
+    {
+      "file": "assets/videos/library/resisted-split-stance-drive.mp4",
+      "bytes": 2392771,
+      "sha256": "ec457469c7850e18a7a348cefa2d9d3067b2dfdeca3d1c6260ce3bbb0c7dd4ed"
+    },
+    {
+      "file": "assets/videos/library/reverse-nordic-curl.jpg",
+      "bytes": 79992,
+      "sha256": "5cfd4809f58185a9f50a9770996b0c8c7ae11144bbd6978d4ce553be93322a87"
+    },
+    {
+      "file": "assets/videos/library/reverse-nordic-curl.mp4",
+      "bytes": 2452396,
+      "sha256": "b8207fcaeaf04c50febb84203b82fbe4291839736b6b79cdf3a00b3a349e382e"
+    },
+    {
+      "file": "assets/videos/library/reverse-tabletop-hip-rotation.jpg",
+      "bytes": 82635,
+      "sha256": "017f164d8f6912d7330de9cf2a9f513dff6a03ceff1d69d421edbfc58d594d42"
+    },
+    {
+      "file": "assets/videos/library/reverse-tabletop-hip-rotation.mp4",
+      "bytes": 2594469,
+      "sha256": "e15af1e4e305ab3b5e4f5b3baf4e3d31d9139811f857eddbf32add01a6f975f9"
+    },
+    {
+      "file": "assets/videos/library/rotational-medicine-ball-throw.jpg",
+      "bytes": 80306,
+      "sha256": "afe36f75725ad3fbae84398ffdb95fa8f151e13832cb3f08ac8fa81ae746d358"
+    },
+    {
+      "file": "assets/videos/library/rotational-medicine-ball-throw.mp4",
+      "bytes": 2357237,
+      "sha256": "c9d374ff9cc00c0d97bc61ddfe191a0a333739f5d05575d803234136ab464cf9"
+    },
+    {
+      "file": "assets/videos/library/side-lying-thoracic-rotation-elbow-supported.jpg",
+      "bytes": 113278,
+      "sha256": "b753ae70f8443f83c3c41b606c85d926c243d10e458f985d238a88463f7b2163"
+    },
+    {
+      "file": "assets/videos/library/side-lying-thoracic-rotation-elbow-supported.mp4",
+      "bytes": 2208356,
+      "sha256": "e9820beebef39b8c751a4c9b6e84aac3b6d218123f27f31b2ff5498c48df8ec7"
+    },
+    {
+      "file": "assets/videos/library/single-arm-curl-anti-rotation.jpg",
+      "bytes": 81913,
+      "sha256": "7a756faa478accff893f281ec3317728777fef983cac560498b42d82e1b9b67c"
+    },
+    {
+      "file": "assets/videos/library/single-arm-curl-anti-rotation.mp4",
+      "bytes": 2474022,
+      "sha256": "169bb1afaa2e8e693b9eb302e98d7cc88d823bd63bb3d826b37a09b28cf93ec5"
+    },
+    {
+      "file": "assets/videos/library/single-arm-dumbbell-row.jpg",
+      "bytes": 76987,
+      "sha256": "dcec036ba2803d1504e9947efacacd0e9dd0a2c86fa97496d929933a71b3c26b"
+    },
+    {
+      "file": "assets/videos/library/single-arm-dumbbell-row.mp4",
+      "bytes": 2563515,
+      "sha256": "ab8e5a32fffe06350e391ae2a039131e1cbfd8250f7dec5f70a813ce8711db30"
+    },
+    {
+      "file": "assets/videos/library/single-arm-wall-reaction-catch.jpg",
+      "bytes": 74522,
+      "sha256": "9b34bfeea1c02980a44f00c8daf48b4c8f94074085505fb146fa469e15871b38"
+    },
+    {
+      "file": "assets/videos/library/single-arm-wall-reaction-catch.mp4",
+      "bytes": 2418316,
+      "sha256": "efaa522520fb17f449423c333f1f1e25a0c5e206ea46cb6732b1801a5d8203fd"
+    },
+    {
+      "file": "assets/videos/library/single-leg-band-knee-drive.jpg",
+      "bytes": 74276,
+      "sha256": "469a54ad1f9e435911321c6caa42be9a8f3590fc3fe9ce101c740ef24dff1d23"
+    },
+    {
+      "file": "assets/videos/library/single-leg-band-knee-drive.mp4",
+      "bytes": 2481928,
+      "sha256": "edd19c34eee8f90b98fa8f0fcfc8dc3c7d107b2c85f36f56beca66e59d77136e"
+    },
+    {
+      "file": "assets/videos/library/single-leg-hop-to-stick.jpg",
+      "bytes": 72135,
+      "sha256": "13e1711334f641e9cc9d185184547b5ceb502fd52c7e1fd3533ff5fafe363888"
+    },
+    {
+      "file": "assets/videos/library/single-leg-hop-to-stick.mp4",
+      "bytes": 2480192,
+      "sha256": "164a58472a34c67ddd7720219fb79a277ee356620e89911461a0e739ffb90d41"
+    },
+    {
+      "file": "assets/videos/library/single-leg-lateral-reach-band.jpg",
+      "bytes": 75321,
+      "sha256": "fcbf796f8fc2d2035960a348960d0958da4eb2a5f08c8132c35302c494aeef3c"
+    },
+    {
+      "file": "assets/videos/library/single-leg-lateral-reach-band.mp4",
+      "bytes": 2645194,
+      "sha256": "eb72d62147c3af8333eb3105bb6098d1420bf5dde79e2a6df04675b89429d561"
+    },
+    {
+      "file": "assets/videos/library/single-leg-rdl-bodyweight.jpg",
+      "bytes": 83501,
+      "sha256": "1401be9a3093b845e97e1f38deb3b10341de34f57d20274ce7fa69d37e54a556"
+    },
+    {
+      "file": "assets/videos/library/single-leg-rdl-bodyweight.mp4",
+      "bytes": 2450948,
+      "sha256": "6418cd87407f1cb300ae48b6f7980c830e9b42adc6a2a95c3b75ce7dc22e8d0a"
+    },
+    {
+      "file": "assets/videos/library/step-up-calf-drive.jpg",
+      "bytes": 80283,
+      "sha256": "25c6a34f4261198038e34650f3535744152f9a694390483ba93eb10ac17d27b8"
+    },
+    {
+      "file": "assets/videos/library/step-up-calf-drive.mp4",
+      "bytes": 2685871,
+      "sha256": "7b09aa734142763436d6e9b0248da0f19bdc7e5fda8b47ec53466bb519dda966"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-crunch.jpg",
+      "bytes": 130486,
+      "sha256": "c3a674b02f7db4da740ee1a350e5a9f4b6640fc1af0f01d3e3758c1489e63f69"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-crunch.mp4",
+      "bytes": 2597625,
+      "sha256": "c53ab79145d56bf1e953282cc8e7144101b5ff6de295e76ef9e4dff65f312564"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-hamstring-curl.jpg",
+      "bytes": 134081,
+      "sha256": "30014b947f7a1bd8695c1194fd62fe859f1a912fe0515c61e996434e1b0b650c"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-hamstring-curl.mp4",
+      "bytes": 2603677,
+      "sha256": "f5039588aadae5cbd7e094ff386b29a6665480e89c6c1afc4f27ed3f9ea03d0a"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-knee-tuck.jpg",
+      "bytes": 133230,
+      "sha256": "1ffb4c506eb2751b2f4cb83641052b943b378ef9678891f73448e87b49f85be3"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-knee-tuck.mp4",
+      "bytes": 2583421,
+      "sha256": "79c8081a4cce04ae4f0e60b299522a29569248b24b5e912ee1af30a3dcd5234b"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-pike.jpg",
+      "bytes": 118841,
+      "sha256": "9b907c4a0e4376fa3462789517c24398420d6943369de5b356fe4146bf3c7618"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-pike.mp4",
+      "bytes": 2574763,
+      "sha256": "2201a2e94eeede0e863ed85d41a2651f2902c8f7dc82574d6b35b6df6c906a5e"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-plank-rollout.jpg",
+      "bytes": 129872,
+      "sha256": "562ceca08fc7788e28c3693fb46dff1714099ffe3095554b81bfcb3f1774fc8a"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-plank-rollout.mp4",
+      "bytes": 2591807,
+      "sha256": "e874731b18f4983411ad158232667077f004df60c0a2fc368298f9ef63c3dfc6"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-stir-the-pot.jpg",
+      "bytes": 135569,
+      "sha256": "44bd03ff6164bbf60abad24ee826658ff320fc2fc19c5f486bda25656f3df728"
+    },
+    {
+      "file": "assets/videos/library/swiss-ball-stir-the-pot.mp4",
+      "bytes": 2529909,
+      "sha256": "4067fd2f40f0e0e2e25ffb34becafdb0fec248c6a9af1ddebd43a14a58ac2a36"
+    },
+    {
+      "file": "assets/videos/library/trx-reverse-single-leg-squat.jpg",
+      "bytes": 79347,
+      "sha256": "920e781bfb76a4cfae80051ab17cc8416f7a9fa8bbf58a087bca2b08aaa86fe6"
+    },
+    {
+      "file": "assets/videos/library/trx-reverse-single-leg-squat.mp4",
+      "bytes": 2454354,
+      "sha256": "917fc79c56c10e342be2039bd63c94a215be5e09327a5cc10a78586a902c2628"
+    },
+    {
+      "file": "assets/videos/library/world-s-greatest-stretch-kneeling.jpg",
+      "bytes": 126598,
+      "sha256": "2bc6b2ee9e2858b356b22e3ad628027fac77c0a41b019206fe9464f68c90383a"
+    },
+    {
+      "file": "assets/videos/library/world-s-greatest-stretch-kneeling.mp4",
+      "bytes": 2578542,
+      "sha256": "ee3ff420d2747d2c7171e5c9e3ea9b83f5190a06ef07fba31dcd665aa693eefe"
+    }
+  ]
+}

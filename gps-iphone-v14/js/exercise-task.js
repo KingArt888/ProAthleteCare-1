@@ -182,7 +182,41 @@
     if(Array.isArray(values.playerSeriesTotals))ex.playerSeriesTotals=seriesTotals({playerSeriesTotals:values.playerSeriesTotals});
     return next;
   }
-  const api = { resolve, ensureItems, ensurePlan, newItemId, toGPS, motionEstimates, seriesTotals, editRunningPlan };
+  function editGymPlan(planData, context, planItemId, values, expected) {
+    const next = copy(planData), raw = next?.[`status_plan_${context.variantKey}`];
+    const variant = Array.isArray(raw) ? raw[context.variantIndex ?? 0] : raw;
+    const ex = variant?.exercises?.find(item => item.planItemId === planItemId);
+    if (!ex) throw Error('EXERCISE_NOT_FOUND');
+    if (expected != null && JSON.stringify(ex) !== expected) throw Error('PLAN_CHANGED_REOPEN');
+    if (resolve(ex).mode !== 'gym' || ex.drillId || ex.tacticalDrill) throw Error('UNSUPPORTED_EXERCISE');
+    const valid = (n, min, max, integer = false) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max && (!integer || Number.isInteger(n));
+    if (!valid(values.sets, 1, 100, true) || !['reps', 'sec'].includes(values.unit) ||
+        !valid(values.amount, 1, values.unit === 'sec' ? 7200 : 1000, true) || !valid(values.restSec, 0, 7200, true) ||
+        (values.loadKg !== null && !valid(values.loadKg, 0, 1000)) ||
+        (values.percent1RM !== null && !valid(values.percent1RM, 1, 100))) throw Error('INVALID_GYM_PLAN');
+    // Remove competing legacy dose aliases, while keeping identity, media and anatomy.
+    for (const key of ['sets','setsCount','prescriptionSets','reps','repsCount','prescriptionReps',
+      'workSec','durationSec','durationSeconds','holdSec','weightKg','weight','kg','load','loadKg',
+      'rest','pauseSec','trainingPercent1RM']) delete ex[key];
+    ex.prescription = {sets: values.sets, reps: values.amount, repsUnit: values.unit};
+    if (values.unit === 'sec') ex.prescription.timedSeconds = values.amount;
+    // Timers take precedence in resolve(); keep them in sync when already present.
+    if (ex.timer || values.unit === 'sec') {
+      ex.timer = {...ex.timer, sets: values.sets, restSec: values.restSec};
+      delete ex.timer.workSec; delete ex.timer.workSeconds;
+      if (values.unit === 'sec') ex.timer.workSec = values.amount;
+    }
+    if (ex.intervalSettings) {
+      ex.intervalSettings = {...ex.intervalSettings, sets: 1, rounds: values.sets, restSeconds: values.restSec};
+      delete ex.intervalSettings.workSeconds;
+      if (values.unit === 'sec') ex.intervalSettings.workSeconds = values.amount;
+    }
+    ex.restSec = values.restSec;
+    if (values.loadKg !== null) ex.loadKg = values.loadKg;
+    if (values.percent1RM !== null) ex.trainingPercent1RM = values.percent1RM;
+    return next;
+  }
+  const api = { resolve, ensureItems, ensurePlan, newItemId, toGPS, motionEstimates, seriesTotals, editRunningPlan, editGymPlan };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.PACExerciseTask = api;
 })(globalThis);

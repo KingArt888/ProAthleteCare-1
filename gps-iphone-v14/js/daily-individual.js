@@ -2005,7 +2005,7 @@
         document.getElementById("di-elite-task-heading").textContent = eliteUi("Завдання тесту", "Test task");
         document.getElementById("di-elite-task-grid").innerHTML = `<div class="di-elite-box"><div class="di-elite-k">${eliteUi("Послідовність повторень", "Repetition sequence")}</div><div class="di-elite-v">${escapeHtml(run.targets.join(" → "))}</div></div><div class="di-elite-box"><div class="di-elite-k">${eliteUi("Підходи", "Sets")}</div><div class="di-elite-v">${run.targets.length}</div></div>`;
         document.querySelector("#di-elite-overlay .di-elite-plan-details").hidden = true;
-        document.getElementById("di-elite-role-top").textContent = run.index === run.targets.length ? eliteUi("ТЕСТ · 3 ПОВТОРЕННЯ", "TEST · 3 REPS") : eliteUi("ПІДВЕДЕННЯ ДО ТЕСТУ", "TEST BUILD-UP");
+        document.getElementById("di-elite-role-top").textContent = stageLabel(meta.stage).toUpperCase();
         document.getElementById("di-elite-target").textContent = `${run.targets[run.index - 1] || 3} ${eliteUi("повт.", "reps")}`;
       }
       if (ELITE_EXEC.phase === "complete" && test) document.getElementById("di-elite-main-btn").textContent = eliteUi("ПЕРЕЙТИ ДО ТРЕНУВАННЯ", "CONTINUE TO WORKOUT");
@@ -2904,7 +2904,6 @@
       if (ELITE_EXEC.currentLoadKg != null && ELITE_EXEC.currentLoadKg < 0) ELITE_EXEC.currentLoadKg = 0;
 
       const exName = resolveExerciseName(meta.exercise || {});
-      const roleTop = eliteRoleLabel(ELITE_EXEC.roleMap[ELITE_EXEC.setIndex - 1] || eliteRoleForSet(ELITE_EXEC.setIndex, ELITE_EXEC.totalSets));
       const targetSec = eliteSetDurationSec(meta, ELITE_EXEC.setIndex);
       const perSide = ELITE_EXEC.sideMode && !eliteIsTimed(meta) ? ` / ${ti("elitePerSide")}` : "";
       const targetText = eliteIsTimed(meta)
@@ -2975,7 +2974,7 @@
         if (loadKeyEl) loadKeyEl.textContent = labels.load || ti("eliteTodayLoad");
       };
 
-      if (roleTopEl) roleTopEl.textContent = isRunningDrill ? eliteUi("БІГ", "RUNNING") : isSpeedDrill ? eliteUi("ШВИДКІСТЬ", "SPEED") : roleTop.toUpperCase();
+      if (roleTopEl) roleTopEl.textContent = stageLabel(meta.stage).toUpperCase();
       if (titleEl) titleEl.textContent = exName || "—";
       if (focusEl) {
         if (isRunningDrill) {

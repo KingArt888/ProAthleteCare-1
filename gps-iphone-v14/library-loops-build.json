@@ -1,0 +1,72 @@
+{
+  "build": "loops-20261130-v1",
+  "ready": [
+    "library:barbell-deadlift",
+    "library:flat-barbell-bench-press",
+    "library:dumbbell-bulgarian-split-squat",
+    "library:behind-the-neck-barbell-thruster",
+    "library:weighted-pull-up",
+    "library:weighted-dips"
+  ],
+  "held": [
+    "incline-barbell-bench-press",
+    "barbell-hip-thrust",
+    "standing-barbell-calf-raise",
+    "barbell-back-squat",
+    "barbell-push-press"
+  ],
+  "files": [
+    {
+      "file": "js/exercise-library-content.js",
+      "sha256": "45fc24f8f33a3d440d6d2f38840bdb98ea84d73a5dc8f4f45fa56fe664473480"
+    },
+    {
+      "file": "assets/videos/library/barbell-deadlift.mp4",
+      "sha256": "c00b0c445c1cdc64f960e8442b4ef28676924efb1cfae7b36f16891dc0078c0c"
+    },
+    {
+      "file": "assets/videos/library/barbell-deadlift.jpg",
+      "sha256": "22836ba29214d3a21fc5b41f6546d31de08550977460c74c7a35ba15c6b3fe5a"
+    },
+    {
+      "file": "assets/videos/library/flat-barbell-bench-press.mp4",
+      "sha256": "46defb41a3b04e089397155ae0a14c58a1e530f5c1dca56ebf5196fdafb7490b"
+    },
+    {
+      "file": "assets/videos/library/flat-barbell-bench-press.jpg",
+      "sha256": "82bf03e79a6d06ff1240c86a43ef93355b2b515964dc86881469536d4664ebb3"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-bulgarian-split-squat.mp4",
+      "sha256": "6190f50187ffa1d961fb4f8a405414d1570c2901959b6938aa9ae2077c992b90"
+    },
+    {
+      "file": "assets/videos/library/dumbbell-bulgarian-split-squat.jpg",
+      "sha256": "900dca21d16c8d480ecbc6b8557b6af44b579280aa2283af48136c132e421e19"
+    },
+    {
+      "file": "assets/videos/library/behind-the-neck-barbell-thruster.mp4",
+      "sha256": "0b7417697df107b4e642f17e2fa2d7a79a17407d404d637f6e8900ae307fb8e7"
+    },
+    {
+      "file": "assets/videos/library/behind-the-neck-barbell-thruster.jpg",
+      "sha256": "46c155853d7f89551c2d1c064158a84dea0ad22862fc55d746a071cb81c15be4"
+    },
+    {
+      "file": "assets/videos/library/weighted-pull-up.mp4",
+      "sha256": "e211c094b0d407db303d8aa95cd8c4aec09caac2b5cb60a124d876aeef9c86c3"
+    },
+    {
+      "file": "assets/videos/library/weighted-pull-up.jpg",
+      "sha256": "74608bca814e7c7182783d190ae92afa8d99ee7128f2d795ab22bc35811195a8"
+    },
+    {
+      "file": "assets/videos/library/weighted-dips.mp4",
+      "sha256": "606781387c32043342aed14a6b677b82588f88d42e4327070889ed3be7512b81"
+    },
+    {
+      "file": "assets/videos/library/weighted-dips.jpg",
+      "sha256": "e725165468ea1331df525dc56348e2e90c16200376907e3d612da66b79f4c18a"
+    }
+  ]
+}

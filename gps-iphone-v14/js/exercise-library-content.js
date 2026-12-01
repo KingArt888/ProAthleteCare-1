@@ -2,7 +2,7 @@
 // Muscle anatomy is separate from loaded body zones; neither is a medical clearance.
 (function () {
   'use strict';
-  const version='2026-11-30-loops-1', records=[];
+  const version='2026-12-01-loops-all-1', records=[];
   function add(key, media, uk, en, muscles, support, primary, secondary, pattern, equipment, impact, ukText, enText) {
     records.push({key,media,name_i18n:{uk,en},primaryMuscles:muscles.split(','),secondaryMuscles:support?support.split(','):[],
       primaryZones:primary.split(','),secondaryZones:secondary?secondary.split(','):[],movementPattern:pattern,
@@ -219,6 +219,10 @@
   reviewedMetadata["library:weighted-pull-up"]={"tags":["strength","vertical_pull","bilateral","grip_strength","eccentric","concentric"],"quality":"Strength","mediaVersion":"loops-20261130-v1"};
   extras.push(["weighted-dips","Віджимання на брусах з додатковою вагою","Weighted Dips","pectoralis_major,triceps,anterior_deltoids","serratus_anterior,lower_trapezius,forearm_flexors,abdominals","chest,elbow,shoulder","wrist,upper_back,core","vertical_push","parallel_bars,dip_belt,weight_plate","low","Main Training","UpperBody","З верхньої опори на брусах контрольовано опустіться до комфортної глибини, приблизно 90° у ліктях, і випряміть руки без розгойдування.","From the top support, lower to a comfortable depth, approximately 90 degrees of elbow flexion, and press back up without swinging."]);
   reviewedMetadata["library:weighted-dips"]={"tags":["strength","bilateral","vertical_push","eccentric","concentric"],"quality":"Strength","mediaVersion":"loops-20261130-v1"};
+  extras.push(["standing-barbell-calf-raise","Підйом на носки стоячи зі штангою","Standing Barbell Calf Raise","gastrocnemius,soleus","foot_intrinsics,abdominals,spinal_erectors","calf","ankle,achilles,foot,core","plantarflexion","barbell","low","Main Training","Legs","Тримай штангу на верхній частині спини. Підніми п’яти з підлоги, зберігаючи стабільні коліна, і контрольовано опусти. Диск перед стопами не використовується як підставка для збільшення амплітуди.","Support the bar on the upper back. Raise the heels from the floor with stable knees and lower under control. The plate in front of the feet is not a raised support for extra range."]);
+  reviewedMetadata["library:standing-barbell-calf-raise"]={"tags":["strength","bilateral","calf_strength","plantarflexion","eccentric","concentric"],"quality":"Strength"};
+  extras.push(["front-rack-barbell-thruster","Присідання зі штангою на грудях і жим","Front-Rack Barbell Thruster","deltoids,triceps,quadriceps,gluteus_maximus","abdominals,trapezius,serratus_anterior,calves","shoulder,elbow,quad,glute","core,calf,upper_back","squat","barbell","low","Main Training","Power","Тримай штангу перед плечима. Виконай присідання, розігни ноги й продовж рух жимом над головою. Контрольовано поверни штангу перед плечима.","Hold the bar at the front shoulders. Squat, extend the legs and continue into an overhead press. Return the bar to the front shoulders under control."]);
+  reviewedMetadata["library:front-rack-barbell-thruster"]={"tags":["power","bilateral","squat","vertical_push","leg_drive"],"quality":"Power"};
   extras.forEach(([id,u,e,m,s,p,z,pat,eq,imp,stage,cat,ut,et])=>{add('library:'+id,id,u,e,m,s,p,z,pat,eq,imp,ut,et);Object.assign(records.at(-1),{stage,category:cat,...reviewedMetadata['library:'+id]});});
   // Source contains no wall support; a free squat is not a Wall Sit demonstration.
   records.find(r=>r.key==='O2cx8ljLP-4').media='';
@@ -235,6 +239,8 @@
     const index=records.findIndex(r=>r.key==='library:'+id);if(index>=0)records.splice(index,1);
   }
   // The named kick source actually depicts waist-resisted running. Keep it out of the catalog.
+  const fullLibraryLoopKeys=new Set(["ТУТ_ТВОЄ_ВІДЕО","library:deep-squat-thoracic-rotation-reach","library:quadruped-thoracic-rotation","library:world-s-greatest-stretch-kneeling","dR-47yjhJjo","KLSr8sDun_Q","6KE-wOyBTFY","nN7IIrNJxsw","lknh7mTH6d0","eEIjdqHgCC8","library:resisted-running-drill-single-leg","9azyxpB2hAA","74u69OLencM","YAQkGSKokWE","wMxl5mNFLEA","CMOuMStw1uA","SKYuwr-0Hw8","library:single-leg-lateral-reach-band","oWIX2qKxscQ","4bLOUxEBcxE","1PRk-nrevdc","1t2MbGijS-I","VRr6RI11cmU","XZgTaDIAX8k","iZHKJLM4yjo","2s1WgotD0hA","library:step-up-calf-drive","library:double-leg-hamstring-slider-curl","8fnWi7DQ0uU","kKrsaCgXAT4","AqUPofTHGJoО","library:lateral-skater-jumps","library:single-leg-hop-to-stick","library:ab-wheel-rollout","library:kneeling-ab-wheel-rollout-full-extension","library:swiss-ball-plank-rollout","library:swiss-ball-pike","library:swiss-ball-crunch","iSlR5jhcA_Y ","1AtoFpEzh4A","b4qSgj1htuA","ZnQXePLxXGQ","library:standing-barbell-calf-raise","library:front-rack-barbell-thruster"].map(k=>k.trim()));
+  records.forEach(r=>{if(fullLibraryLoopKeys.has(r.key.trim()))r.mediaVersion="loops-all-20261201-v1";});
   const rejectedKey='library:resistend-band-single-kick';
   records.splice(records.findIndex(r=>r.key===rejectedKey),1);
   const normalize=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');

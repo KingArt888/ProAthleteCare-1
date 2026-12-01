@@ -1,0 +1,44 @@
+{
+  "build": "provisional-20261201-v1",
+  "active": 81,
+  "updated": [
+    "library:incline-barbell-bench-press",
+    "library:barbell-hip-thrust",
+    "library:barbell-back-squat"
+  ],
+  "needsRegeneration": [
+    "library:incline-barbell-bench-press",
+    "library:barbell-hip-thrust",
+    "library:barbell-back-squat"
+  ],
+  "files": [
+    {
+      "file": "js/exercise-library-content.js",
+      "sha256": "386d206e79d439b8f9ed5b2f1ad8f1c24a280abcce0e6de60e96b340517dc145"
+    },
+    {
+      "file": "assets/videos/library/incline-barbell-bench-press.mp4",
+      "sha256": "f4371a5c6414c46682c6da5f60b7f3aa8f294f53ba39f6441d33016d6649359d"
+    },
+    {
+      "file": "assets/videos/library/incline-barbell-bench-press.jpg",
+      "sha256": "94a4d8749bcbbcfc59f7ccb17396a39c65dca98da852490e5ed724fc5bf5d0c4"
+    },
+    {
+      "file": "assets/videos/library/barbell-hip-thrust.mp4",
+      "sha256": "e75900c284f73d79b5c1a2d2cb8f07fa69513358c8248779f083100d0327538d"
+    },
+    {
+      "file": "assets/videos/library/barbell-hip-thrust.jpg",
+      "sha256": "693a71e4044f183651d063b4dd391dacbdd106cb504950e28cf63767f387517c"
+    },
+    {
+      "file": "assets/videos/library/barbell-back-squat.mp4",
+      "sha256": "9060003938503e3eb497f4c4cd8e93d77d0bac28b212c620c3be9b2c8c77ac27"
+    },
+    {
+      "file": "assets/videos/library/barbell-back-squat.jpg",
+      "sha256": "454ccc7ce22b981d5344a294eb75eb6d410aec0cab4d9cb591a00f03ff811c3f"
+    }
+  ]
+}

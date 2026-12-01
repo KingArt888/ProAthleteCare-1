@@ -2,7 +2,7 @@
 // Muscle anatomy is separate from loaded body zones; neither is a medical clearance.
 (function () {
   'use strict';
-  const version='2026-12-01-loops-all-1', records=[];
+  const version='2026-12-01-provisional-1', records=[];
   function add(key, media, uk, en, muscles, support, primary, secondary, pattern, equipment, impact, ukText, enText) {
     records.push({key,media,name_i18n:{uk,en},primaryMuscles:muscles.split(','),secondaryMuscles:support?support.split(','):[],
       primaryZones:primary.split(','),secondaryZones:secondary?secondary.split(','):[],movementPattern:pattern,
@@ -223,6 +223,12 @@
   reviewedMetadata["library:standing-barbell-calf-raise"]={"tags":["strength","bilateral","calf_strength","plantarflexion","eccentric","concentric"],"quality":"Strength"};
   extras.push(["front-rack-barbell-thruster","Присідання зі штангою на грудях і жим","Front-Rack Barbell Thruster","deltoids,triceps,quadriceps,gluteus_maximus","abdominals,trapezius,serratus_anterior,calves","shoulder,elbow,quad,glute","core,calf,upper_back","squat","barbell","low","Main Training","Power","Тримай штангу перед плечима. Виконай присідання, розігни ноги й продовж рух жимом над головою. Контрольовано поверни штангу перед плечима.","Hold the bar at the front shoulders. Squat, extend the legs and continue into an overhead press. Return the bar to the front shoulders under control."]);
   reviewedMetadata["library:front-rack-barbell-thruster"]={"tags":["power","bilateral","squat","vertical_push","leg_drive"],"quality":"Power"};
+  extras.push(["incline-barbell-bench-press","Жим штанги на похилій лавці","Incline Barbell Bench Press","pectoralis_major,anterior_deltoids,triceps","serratus_anterior,forearm_flexors","chest,shoulder,elbow","wrist,upper_back","horizontal_push","barbell","low","Main Training","UpperBody","Лежачи на похилій лавці, стабілізуйте лопатки та стопи. Опустіть гриф до верхньої частини грудей і контрольовано вичавіть угору.","Lie on an incline bench with stable shoulder blades and feet. Lower the bar toward the upper chest and press it upward under control."]);
+  reviewedMetadata["library:incline-barbell-bench-press"]={"tags":["strength","bilateral","incline_press","eccentric","concentric"],"quality":"Strength","mediaVersion":"provisional-20261201-v1"};
+  extras.push(["barbell-hip-thrust","Підйом таза зі штангою з опорою на лавку","Barbell Hip Thrust","gluteus_maximus","hamstrings,gluteus_medius,abdominals,adductors","glute","hamstring,hip,core,groin","hinge","barbell","low","Main Training","Legs","Спирайтеся верхньою частиною спини на лавку, стопи на підлозі, гриф із накладкою на тазі. Розігніть таз без надмірного прогину попереку та контрольовано опустіть.","Support the upper back on a bench, feet planted and padded bar across the hips. Extend the hips without excessive lumbar arching and lower under control."]);
+  reviewedMetadata["library:barbell-hip-thrust"]={"tags":["strength","bilateral","hip_extension","posterior_chain","eccentric","concentric"],"quality":"Strength","mediaVersion":"provisional-20261201-v1"};
+  extras.push(["barbell-back-squat","Присідання зі штангою на спині","Barbell Back Squat","quadriceps,gluteus_maximus","adductors,hamstrings,spinal_erectors,abdominals","quad,glute","groin,hamstring,core,lower_back,knee","squat","barbell","low","Main Training","Legs","Утримуйте штангу на верхній частині спини. Зігніть коліна й таз, зберігаючи стабільні стопи та нейтральну спину. Поверніться у вертикальне положення.","Support the bar on the upper back. Bend the hips and knees with stable feet and a neutral spine, then return to standing."]);
+  reviewedMetadata["library:barbell-back-squat"]={"tags":["strength","bilateral","squat","eccentric","concentric"],"quality":"Strength","mediaVersion":"provisional-20261201-v1"};
   extras.forEach(([id,u,e,m,s,p,z,pat,eq,imp,stage,cat,ut,et])=>{add('library:'+id,id,u,e,m,s,p,z,pat,eq,imp,ut,et);Object.assign(records.at(-1),{stage,category:cat,...reviewedMetadata['library:'+id]});});
   // Source contains no wall support; a free squat is not a Wall Sit demonstration.
   records.find(r=>r.key==='O2cx8ljLP-4').media='';

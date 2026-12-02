@@ -27,3 +27,31 @@
 .coach-detail-metric{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #292929}
 .coach-details-dialog .coach-inline-actions{margin-top:16px}
 @media(max-width:700px){.coach-title{font-size:23px}.coach-actions .ud-btn{min-height:44px}.coach-inline-actions{flex-wrap:wrap}.coach-action-item{flex-wrap:wrap}.coach-action-item .ud-btn{min-height:40px}}
+
+/* Scoped group controls; do not restyle buttons elsewhere. */
+#coach-scopes-panel{margin:0 0 18px;scroll-margin-top:24px}
+#coach-scopes-panel>summary{font-size:16px;font-weight:800;color:#ffc72c}
+#coach-scopes-panel .scope-help{color:#aaa;font-size:13px;line-height:1.55;margin:10px 0 16px}
+#coach-scopes-panel .scope-create{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 22px}
+#coach-scopes-panel input:not([type=checkbox]),#coach-scopes-panel select,[data-invite-options] select{box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #444;border-radius:12px;background:#191919;color:#fff;font:inherit;max-width:100%}
+#coach-scopes-panel .scope-create input{flex:1 1 240px;min-width:0}
+#coach-scopes-panel .scope-choice{display:grid;gap:8px;max-width:600px;color:#ccc;font-size:13px}
+#coach-scopes-panel .scope-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+#coach-scopes-panel .scope-primary{background:#ffc72c;color:#111;border:1px solid #ffc72c;font-weight:800}
+#coach-scopes-panel .scope-members{border-top:1px solid #ffffff1a;margin-top:18px;padding-top:12px}
+#coach-scopes-panel .scope-members:empty{display:none}
+#coach-scopes-panel .scope-members h3{font-size:14px;color:#ffc72c}
+#coach-scopes-panel .scope-members label{padding:9px 0;color:#ddd}
+#coach-scopes-panel input[type=checkbox]{accent-color:#ffc72c;margin-right:10px;width:17px;height:17px}
+#coach-scopes-panel .scope-link input{width:100%}
+#coach-scopes-panel .scope-request{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #333;padding-top:14px}
+#coach-scopes-panel [hidden]{display:none!important}
+.coach-invite>[data-invite-options]{position:absolute;right:0;top:48px;z-index:30;width:320px;max-width:calc(100vw - 48px);box-sizing:border-box;padding:16px;background:#141414;border:1px solid #ffc72c66;border-radius:16px;box-shadow:0 14px 36px #0009}
+.coach-invite:not([open])>[data-invite-options]{display:none}
+[data-invite-options] label{display:grid;gap:8px;font-size:13px;color:#ccc}
+[data-invite-options] p{font-size:13px;line-height:1.5;color:#bbb}
+[data-invite-options] button{margin-top:12px}
+.coach-invite[open] [data-invite-options] #coach-copy-invite{position:static;white-space:normal}
+@media(max-width:600px){#coach-scopes-panel .scope-create>*{width:100%;flex-basis:100%}#coach-scopes-panel .scope-actions>.ud-btn{flex:1 1 180px;text-align:center}.coach-invite>[data-invite-options]{right:0}}
+
+#coach-context{display:flex!important;align-items:center;gap:16px;padding:14px 18px;flex-wrap:wrap}.coach-welcome{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.coach-welcome>span{font-size:12px;color:#aaa}.coach-welcome>b{font-size:16px;color:#ffe28a}#coach-context .coach-actions{margin-left:auto}.coach-invite{position:relative}.coach-invite summary{display:grid;place-items:center;list-style:none;width:38px;height:38px;border:1px solid #ffc72c66;border-radius:11px;background:#ffc72c12}.coach-invite summary::-webkit-details-marker{display:none}

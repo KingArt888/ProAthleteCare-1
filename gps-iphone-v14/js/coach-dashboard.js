@@ -195,13 +195,17 @@
     return code;
   }
 
-  async function copyInviteLink() {
-    if (!coachInviteLink) return alert(tt("inviteLinkNotReady"));
+  async function copyInviteLink(event) {
+    const scopeId = event?.currentTarget?.closest('dialog, .coach-invite')?.querySelector('[data-invite-target]')?.value || '';
+    if (!scopeId && !coachInviteLink) return alert(tt("inviteLinkNotReady"));
+    let link;
+    try { link = scopeId ? await PACCoachScopes.invitation(coachUid, scopeId) : coachInviteLink; }
+    catch(e) { console.error(e); alert(PACCoachScopes.t('unavailable')); return; }
     try {
-      await navigator.clipboard.writeText(coachInviteLink);
+      await navigator.clipboard.writeText(link);
       alert(tt("inviteLinkCopied"));
     } catch {
-      window.prompt(tt("invitePrompt"), coachInviteLink);
+      window.prompt(tt("invitePrompt"), link);
     }
   }
 
@@ -359,6 +363,7 @@
     coachName = d.displayName || `${d.firstName || ""} ${d.lastName || ""}`.trim() || d.email || uid;
 
     const code = (await ensureCoachInviteCode(uid).catch(() => "")) || d.inviteCode || "";
+    if (!document.getElementById('coach-invite-scope')) await PACCoachScopes.mountDashboard(uid).catch(console.error);
     coachInviteLink = code ? `https://proathletecare.com/j/${encodeURIComponent(code)}` : "";
 
     identityCode=code;
@@ -368,11 +373,15 @@
     dialogState={type:'invite'};const dialog=coachDialog(copy('Invite athlete','Запросити атлета'));
     dialog.querySelector('[data-dialog-body]').innerHTML='<p>'+tt('inviteCode')+': <b>'+esc(identityCode||tt('inviteNotSet'))+'</b></p><button type="button" class="ud-btn" id="coach-copy-invite">'+tt('copyInviteLink')+'</button>';
     dialog.querySelector('#coach-copy-invite').onclick=copyInviteLink;
+    PACCoachScopes.mountInviteOptions(dialog.querySelector('[data-dialog-body]'),coachUid);
   }
   function renderCoachIdentity(){
     const box=document.getElementById('coach-context');if(!box||!coachUid)return;box.style.display='block';
-    box.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+tt('coachLabel')+': '+esc(coachName)+'</b></div><div style="text-align:right"><div>'+tt('inviteCode')+': <b style="color:#d4af37">'+esc(identityCode||tt('inviteNotSet'))+'</b></div><button class="ud-btn ud-btn--ghost" id="coach-copy-invite" type="button" style="margin-top:6px">'+tt('copyInviteLink')+'</button></div></div>';
+    const actions=document.querySelector('.coach-actions');
+    box.innerHTML='<div class="coach-welcome"><span>'+copy('Welcome')+'</span><b>'+esc(coachName)+' · '+copy('Trainer')+'</b></div><details class="coach-invite"><summary aria-label="'+esc(copy('Invite client'))+'" title="'+esc(copy('Invite client'))+'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M19 8v8m-4-4h8"/></svg></summary><button class="ud-btn ud-btn--ghost" id="coach-copy-invite" type="button">'+tt('copyInviteLink')+'</button></details>';
+    if(actions)box.insertBefore(actions,box.querySelector('.coach-invite'));
     document.getElementById('coach-copy-invite').onclick=copyInviteLink;
+    PACCoachScopes.mountInviteOptions(box.querySelector('.coach-invite'),coachUid);
   }
 
   async function loadCoachAthletes(uid){

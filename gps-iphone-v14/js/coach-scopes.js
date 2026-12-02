@@ -1,0 +1,167 @@
+/* Shared scope identity and recipient delivery for the existing coach planners. */
+(function (root) {
+  'use strict';
+  const words = {
+    unavailable:['Teams and groups could not be loaded. Check access and deployed Firestore rules.','Не вдалося завантажити команди та групи. Перевірте доступ і розгорнуті правила Firestore.','Teams und Gruppen konnten nicht geladen werden. Zugriff und bereitgestellte Firestore-Regeln prüfen.','Не удалось загрузить команды и группы. Проверьте доступ и опубликованные правила Firestore.','No se pudieron cargar equipos y grupos. Comprueba el acceso y las reglas de Firestore publicadas.','Não foi possível carregar equipes e grupos. Verifique o acesso e as regras do Firestore publicadas.'],
+    retry:['Retry','Повторити','Erneut versuchen','Повторить','Reintentar','Tentar novamente'],
+    noScope:['Without a team / group','Без команди / групи','Ohne Team / Gruppe','Без команды / группы','Sin equipo / grupo','Sem equipe / grupo'],
+    inviteTarget:['Invite to','Запросити до','Einladen zu','Пригласить в','Invitar a','Convidar para'],
+    title:['Teams & groups','Команди та групи','Teams und Gruppen','Команды и группы','Equipos y grupos','Equipes e grupos'],
+    default:['Default / individual clients','Типовий / індивідуальні клієнти','Standard / Einzelkunden','Обычный / индивидуальные клиенты','Predeterminado / clientes individuales','Padrão / clientes individuais'],
+    team:['Team','Команда','Team','Команда','Equipo','Equipe'], group:['Group','Група','Gruppe','Группа','Grupo','Grupo'],
+    name:['Name','Назва','Name','Название','Nombre','Nome'], create:['Create','Створити','Erstellen','Создать','Crear','Criar'],
+    save:['Save members','Зберегти учасників','Mitglieder speichern','Сохранить участников','Guardar miembros','Salvar membros'],
+    all:['All my clients','Усі мої клієнти','Alle meine Kunden','Все мои клиенты','Todos mis clientes','Todos os meus clientes'],
+    selected:['Selected athletes','Вибрані атлети','Ausgewählte Athleten','Выбранные атлеты','Atletas seleccionados','Atletas selecionados'],
+    recipients:['Recipients','Одержувачі','Empfänger','Получатели','Destinatarios','Destinatários'],
+    publish:['Publish','Опублікувати','Veröffentlichen','Опубликовать','Publicar','Publicar'], cancel:['Cancel','Скасувати','Abbrechen','Отмена','Cancelar','Cancelar'],
+    protected:['Existing athlete plans are preserved. Assigned / preserved:','Наявні плани збережено. Призначено / збережено:','Bestehende Pläne bleiben erhalten. Zugewiesen / beibehalten:','Существующие планы сохранены. Назначено / сохранено:','Se conservan los planes existentes. Asignados / conservados:','Planos existentes preservados. Atribuídos / preservados:'],
+    error:['Unable to complete. Check access and try again.','Не вдалося завершити. Перевірте доступ і повторіть.','Nicht abgeschlossen. Zugriff prüfen und erneut versuchen.','Не удалось завершить. Проверьте доступ и повторите.','No se pudo completar. Comprueba el acceso e inténtalo de nuevo.','Não foi possível concluir. Verifique o acesso e tente novamente.'],
+    invite:['Invitation','Запрошення','Einladung','Приглашение','Invitación','Convite'],
+    request:['Request to join','Запит на приєднання','Beitritt anfragen','Запросить вступление','Solicitar acceso','Solicitar entrada'],
+    login:['Sign in / register, then return here','Увійдіть / зареєструйтесь і поверніться сюди','Anmelden / registrieren, dann hierher zurückkehren','Войдите / зарегистрируйтесь и вернитесь сюда','Inicia sesión / regístrate y vuelve aquí','Entre / registre-se e volte aqui'],
+    pending:['Waiting for coach approval','Очікує підтвердження тренера','Wartet auf Trainerfreigabe','Ожидает подтверждения тренера','Pendiente de aprobación del entrenador','Aguardando aprovação do treinador'],
+    approve:['Approve','Підтвердити','Genehmigen','Подтвердить','Aprobar','Aprovar']
+  };
+  Object.assign(words,{
+    unavailable:['Groups are temporarily unavailable. Please try again later.','Групи тимчасово недоступні. Спробуйте пізніше.'],
+    setup:['Create a group → open its plan → invite athletes.','Створіть групу → відкрийте її план → запросіть гравців.'],
+    example:['e.g. Winter · Forwards','Наприклад: Зима · Нападники'],
+    openPlan:['Open group plan','Відкрити план групи'],
+    copy:['Copy invitation','Копіювати запрошення'],
+    copied:['Link copied','Посилання скопійовано'],
+    inviteHint:['Valid for 7 days. Athletes sign in and request to join; you approve them here. Publish the group plan after approving its members.','Діє 7 днів. Гравці входять і подають запит; ви підтверджуєте їх тут. Після підтвердження учасників опублікуйте план групи.'],
+    members:['Group members','Учасники групи'],
+    empty:['No athletes yet. Share an invitation to this group.','Гравців поки немає. Надішліть запрошення до цієї групи.'],
+    choose:['Select a group','Виберіть групу']
+  });
+  function t(key) { const i=['en','uk','de','ru','es','pt'].indexOf(String(root.localStorage?.getItem('pac_lang')||'uk').replace('ua','uk')); return words[key]?.[i<0?0:i] || words[key]?.[0] || key; }
+  function scope() { return new URLSearchParams(root.location.search).get('scope') || ''; }
+  function docId(coach, week, id=scope()) { return id ? `${coach}_scope_${encodeURIComponent(id)}_${week}` : `${coach}_${week}`; }
+  function storageKey(coach, week, key) { return `pacCoach:${coach}:${scope()||'default'}:${week}:${key}`; }
+  function db() { return root.firebase.firestore(); }
+  function owner() { const p=new URLSearchParams(root.location.search); return p.get('asAdmin')==='1'&&p.get('coachId') ? p.get('coachId') : root.firebase.auth().currentUser?.uid; }
+  function meta() { return {scopeId:scope()}; }
+  function option(select,value,label) { const o=document.createElement('option'); o.value=value;o.textContent=label;select.append(o); }
+  root.document?.addEventListener('pointerdown',event=>{const open=document.querySelector('.coach-invite[open]');if(open&&!open.contains(event.target))open.open=false;});
+  root.document?.addEventListener('keydown',event=>{if(event.key==='Escape'){const open=document.querySelector('.coach-invite[open]');if(open){open.open=false;open.querySelector('summary')?.focus();}}});
+  function el(tag,text,parent) { const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e; }
+  function button(text,parent,fn) { const b=el('button',text,parent);b.type='button';b.className='ud-btn';b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){console.error(e);alert(t('error'));}finally{b.disabled=false;}};return b; }
+  async function scopes(coach) { const s=await db().collection('coach_scopes').where('ownerCoachId','==',coach).get();return s.docs.map(d=>({id:d.id,...d.data()})); }
+  async function clients(coach) { const s=await db().collection('users').where('coachId','==',coach).get();return s.docs.filter(d=>d.data().role!=='coach').map(d=>({id:d.id,...d.data()})); }
+  function label(s) {return `${t(s.kind)}: ${s.name}`;}
+  async function memberIds(id) { return (await db().collection('coach_scopes').doc(id).collection('members').get()).docs.map(d=>d.id); }
+  async function recipients(coach,id,rows) {
+    if(!id)return rows;
+    const s=await db().collection('coach_scopes').doc(id).get();
+    if(!s.exists||s.data().ownerCoachId!==coach)throw Error('SCOPE_ACCESS');
+    const ids=new Set(await memberIds(id));
+    return rows.filter(r=>ids.has(r.id));
+  }
+  async function selectRecipients(coach) {
+    const list=await scopes(coach), rows=await clients(coach);
+    const dialog=el('dialog',null,document.body);dialog.className='ud-card';dialog.style.cssText='max-width:560px;width:90%;max-height:85vh;overflow:auto;background:#15191f;color:white';
+    el('h2',t('recipients'),dialog);const select=el('select',null,dialog);select.style.width='100%';select.setAttribute('aria-label',t('recipients'));
+    // A scoped template may only be delivered inside its scope.
+    if(!scope()){option(select,'',t('all'));option(select,'selected',t('selected'));}
+    list.filter(s=>!scope()||s.id===scope()).forEach(s=>option(select,s.id,label(s)));
+    if(scope()&&!select.options.length){dialog.remove();throw Error('SCOPE_ACCESS');}
+    const box=el('div',null,dialog);
+    rows.forEach(r=>{const l=el('label',null,box);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;l.append(document.createTextNode(r.displayName||r.email||r.id));});
+    const refresh=()=>{box.hidden=select.value!=='selected';};select.onchange=refresh;refresh();
+    return new Promise(resolve=>{let settled=false;const finish=v=>{if(settled)return;settled=true;dialog.close();dialog.remove();resolve(v);};
+      dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+      button(t('cancel'),dialog,()=>finish(null));button(t('publish'),dialog,async()=>{
+        const selected=select.value==='selected'?rows.filter(r=>Array.from(box.querySelectorAll('input:checked')).some(c=>c.value===r.id)):await recipients(coach,select.value,rows);
+        if(!selected.length)throw Error('NO_RECIPIENTS');finish(selected);
+      });dialog.showModal();});
+  }
+  // Never replace an existing prescription: it may contain overrides or completed exercise IDs.
+  // Transactions make retries and overlapping group publications idempotent.
+  async function deliver(coach,week,payload,rows,id=scope(),database=db(),stamp=()=>root.firebase.firestore.FieldValue.serverTimestamp()) {
+    let assigned=0,preserved=0;
+    for(const row of new Map(rows.map(r=>[r.id,r])).values()) {
+      const result=await database.runTransaction(async tx=>{
+        const user=await tx.get(database.collection('users').doc(row.id));
+        if(!user.exists||user.data().coachId!==coach)throw Error('RECIPIENT_ACCESS');
+        const ref=database.collection('weekly_plans').doc(`${row.id}_${week}`), old=await tx.get(ref), data=old.exists?old.data():{};
+        if(data.planData&&Object.keys(data.planData).length)return false;
+        const mode=String(data.microcycleMode||payload.mode||'standard').toLowerCase()==='custom'?'custom':'standard';
+        const block=payload[mode]||payload;
+        tx.set(ref,{userId:row.id,weekId:week,sourceTemplateWeekId:week,sourceTemplateMode:mode,sourceTemplateId:docId(coach,week,id),sourceScopeId:id,ownerCoachId:coach,planData:block.planData||{},lastCoachEditAt:stamp(),updatedAt:stamp()},{merge:true});
+        return true;
+      });if(result)assigned++;else preserved++;
+    }return {assigned,preserved};
+  }
+  async function publish(coach,week,payload) {
+    const rows=await selectRecipients(coach);if(!rows)return false;
+    const ref=db().collection('week_templates_published').doc(docId(coach,week));
+    await ref.set({...payload,ownerCoachId:coach,...meta(),recipientIds:rows.map(r=>r.id),publishedBy:root.firebase.auth().currentUser.uid,publishedAt:root.firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    const result=await deliver(coach,week,payload,rows);
+    alert(`${t('protected')} ${result.assigned} / ${result.preserved}`);return true;
+  }
+  async function mountPlanner(coach,beforeChange) {
+    const list=await scopes(coach);if(scope()&&!list.some(s=>s.id===scope()))throw Error('SCOPE_ACCESS');
+    const host=el('section',null);host.className='ud-card';const l=el('label',t('title')+' ',host),s=el('select',null,l);
+    option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();document.querySelector('main').prepend(host);
+    s.onchange=async()=>{s.disabled=true;try{if(beforeChange)await beforeChange();const u=new URL(root.location.href);s.value?u.searchParams.set('scope',s.value):u.searchParams.delete('scope');root.location.href=u.toString();}catch(e){s.disabled=false;s.value=scope();alert(t('error'));}};
+    document.querySelectorAll('a[href*="coach-week-editor.html"],a[href*="coach-date-plan.html"]').forEach(a=>{const u=new URL(a.href);if(scope())u.searchParams.set('scope',scope());for(const k of ['asAdmin','coachId']){const v=new URLSearchParams(root.location.search).get(k);if(v)u.searchParams.set(k,v);}a.href=u.toString();});
+  }
+  async function invitation(coach,id) {
+    const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000)});
+    return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}`,root.location.href).toString();
+  }
+  async function mountInviteOptions(host,coach) {
+    const copy=host.querySelector('#coach-copy-invite');if(copy)host.append(copy);
+    host.querySelector('[data-invite-options]')?.remove();
+    const area=el('div',null);area.dataset.inviteOptions='';host.append(area);
+    const labelNode=el('label',t('inviteTarget')+' ',area), select=el('select',null,labelNode);
+    select.dataset.inviteTarget='';select.setAttribute('aria-label',t('inviteTarget'));option(select,'',t('noScope'));
+    if(copy)area.append(copy);
+    try {const list=await scopes(coach);list.forEach(s=>option(select,s.id,label(s)));}
+    catch(e){const status=el('p',t('unavailable'),area);status.setAttribute('role','alert');button(t('retry'),area,()=>mountInviteOptions(host,coach));}
+    button(t('title'),area,()=>{host.removeAttribute('open');const panel=document.getElementById('coach-scopes-panel');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'start'});}});
+  }
+  async function mountDashboard(coach) {
+    document.getElementById('coach-scopes-panel')?.remove();
+    const host=el('details',null);host.id='coach-scopes-panel';host.className='ud-card';el('summary',t('title'),host);const context=document.getElementById('coach-context');if(context)context.after(host);else document.querySelector('main').prepend(host);
+    async function render(selected=''){host.querySelector('summary').textContent=t('title');while(host.children.length>1)host.lastChild.remove();
+      let list,rows;try{list=await scopes(coach);rows=await clients(coach);}catch(e){const status=el('p',t('unavailable'),host);status.setAttribute('role','alert');button(t('retry'),host,render);return;}
+      el('p',t('setup'),host).className='scope-help';
+      const form=el('form',null,host);form.className='scope-create';
+      const name=el('input',null,form);name.placeholder=t('example');name.maxLength=100;name.required=true;name.setAttribute('aria-label',t('name'));
+      const kind=el('select',null,form);kind.setAttribute('aria-label',t('team')+' / '+t('group'));option(kind,'group',t('group'));option(kind,'team',t('team'));
+      const parent=el('select',null,form);parent.setAttribute('aria-label',t('team'));option(parent,'',t('noScope'));list.filter(s=>s.kind==='team').forEach(s=>option(parent,s.id,label(s)));
+      parent.hidden=true;kind.onchange=()=>{parent.hidden=kind.value!=='group';};
+      kind.onchange();const create=button(t('create'),form,async()=>{if(!name.value.trim()||!form.reportValidity()){name.focus();return;}const ref=await db().collection('coach_scopes').add({ownerCoachId:coach,kind:kind.value,name:name.value.trim(),teamId:kind.value==='group'?parent.value:''});await render(ref.id);const inviteHost=document.querySelector('.coach-invite');if(inviteHost)await mountInviteOptions(inviteHost,coach);});create.classList.add('scope-primary');form.onsubmit=e=>{e.preventDefault();create.click();};
+      const labelNode=el('label',t('choose'),host);labelNode.className='scope-choice';
+      const choose=el('select',null,labelNode);choose.id='coach-invite-scope';choose.setAttribute('aria-label',t('title'));option(choose,'',t('choose'));list.forEach(s=>option(choose,s.id,label(s)));choose.value=selected;
+      const actions=el('div',null,host);actions.className='scope-actions';
+      const plan=el('a',t('openPlan'),actions);plan.className='ud-btn scope-primary';
+      const output=el('div',null,host);output.className='scope-link';output.hidden=true;
+      const linkInput=el('input',null,output);linkInput.readOnly=true;linkInput.setAttribute('aria-label',t('invite'));linkInput.onclick=()=>linkInput.select();
+      el('p',t('inviteHint'),output).className='scope-help';
+      const status=el('p',null,output);status.setAttribute('role','status');
+      const invite=button(t('copy'),actions,async()=>{const id=choose.value;if(!id)return;const link=await invitation(coach,id);if(choose.value!==id)return;output.hidden=false;linkInput.value=link;try{await root.navigator.clipboard.writeText(link);status.textContent=t('copied');}catch(e){linkInput.focus();linkInput.select();status.textContent=t('copy');}});
+      const members=el('div',null,host);members.className='scope-members';
+      choose.onchange=async()=>{members.replaceChildren();output.hidden=true;actions.hidden=!choose.value;if(!choose.value)return;const id=choose.value;plan.href=`coach-week-editor.html?scope=${encodeURIComponent(id)}`;invite.disabled=true;let ids;try{ids=new Set(await memberIds(id));}catch(e){el('p',t('unavailable'),members).setAttribute('role','alert');return;}finally{invite.disabled=false;}if(choose.value!==id)return;
+        el('h3',t('members'),members);if(!rows.length)el('p',t('empty'),members);
+        rows.forEach(r=>{const l=el('label',null,members);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;c.checked=ids.has(r.id);l.append(document.createTextNode(r.displayName||r.email||r.id));});
+        button(t('save'),members,async()=>{for(const c of members.querySelectorAll('input')){const ref=db().collection('coach_scopes').doc(id).collection('members').doc(c.value);if(c.checked){if(!ids.has(c.value))await ref.set({userId:c.value});const group=list.find(s=>s.id===id);if(group.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(c.value).set({userId:c.value});}if(!c.checked&&ids.has(c.value)){for(const group of list.filter(s=>s.teamId===id))await db().collection('coach_scopes').doc(group.id).collection('members').doc(c.value).delete();await ref.delete();}}await choose.onchange();});
+      };
+      await choose.onchange();
+      const pending=await db().collection('coach_join_requests').where('ownerCoachId','==',coach).get();
+      for(const r of pending.docs){const p=r.data();const group=list.find(s=>s.id===p.scopeId);const line=el('p',(p.displayName||r.id)+(group?' · '+group.name:''),host);line.className='scope-request';button(t('approve'),line,async()=>{
+        await db().runTransaction(async tx=>{const ref=db().collection('users').doc(r.id),u=await tx.get(ref);if(!u.exists||(u.data().coachId&&u.data().coachId!==coach))throw Error('ALREADY_ASSIGNED');tx.update(ref,{coachId:coach});});
+        if(p.scopeId){await db().collection('coach_scopes').doc(p.scopeId).collection('members').doc(r.id).set({userId:r.id});const group=list.find(s=>s.id===p.scopeId);if(group?.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(r.id).set({userId:r.id});}
+        await r.ref.delete();await render();
+      });}
+    }await render();
+  }
+  async function join() {
+    const host=document.querySelector('main');el('h1',t('invite'),host);const a=el('a',t('login'),host);a.href='regist.html';a.target='_blank';a.rel='noopener';
+    button(t('request'),host,async()=>{const u=root.firebase.auth().currentUser;if(!u)throw Error('SIGN_IN');const token=new URLSearchParams(root.location.search).get('invite');const s=await db().collection('coach_scope_invites').doc(token).get();if(!s.exists)throw Error('INVITE');const d=s.data();await db().collection('coach_join_requests').doc(u.uid).set({ownerCoachId:d.ownerCoachId,scopeId:d.scopeId,inviteId:token,displayName:u.displayName||u.email||u.uid});alert(t('pending'));});
+  }
+  const api={t,scope,docId,storageKey,meta,scopes,recipients,deliver,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
+  root.PACCoachScopes=api;if(typeof module==='object')module.exports=api;
+})(typeof window==='object'?window:globalThis);

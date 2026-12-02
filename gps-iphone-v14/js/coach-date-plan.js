@@ -8,7 +8,7 @@
   }
   function plannerTemplateDocId(weekId) {
     const coachId = plannerCoachId();
-    return coachId ? `${coachId}_${weekId}` : String(weekId || "");
+    return PACCoachScopes.docId(coachId, weekId);
   }
   let selectedWeekId = getWeekIdFromUrl() || mondayId();
   let visibleWeeks = new Map();
@@ -337,15 +337,16 @@
     const payload = storedPayloadFromData({ draft: data?.draft, published: null });
     if (!payload) throw new Error(ui("nothingToPublish"));
     const selected = preferredPublishBlock(payload);
-    await db.collection("week_templates_published").doc(plannerTemplateDocId(weekId)).set({
+    return await PACCoachScopes.publish(plannerCoachId(), weekId, {
       ownerCoachId: plannerCoachId(),
+      ...PACCoachScopes.meta(),
       ...payload,
       mode: selected.mode,
       planData: selected.block.planData || {},
       microcyclePreview: selected.block.microcyclePreview || {},
       publishedAt: firebase.firestore.FieldValue.serverTimestamp(),
       publishedBy: firebase.auth().currentUser?.uid || null
-    }, { merge: true });
+    });
   }
 
   async function moveSelectedToCurrentWeek(data) {
@@ -353,6 +354,7 @@
     if (!payload) throw new Error(ui("nothingToMove"));
     await db.collection("week_templates_drafts").doc(plannerTemplateDocId(mondayId())).set({
       ownerCoachId: plannerCoachId(),
+      ...PACCoachScopes.meta(),
       ...payload,
       movedFromWeekId: selectedWeekId,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -362,7 +364,7 @@
   function visibleMonthStart() {
     const u = new URL(window.location.href);
     const qsStart = u.searchParams.get("miniStartMonth");
-    const lsStart = localStorage.getItem("cweMiniStartMonth");
+    const lsStart = localStorage.getItem(PACCoachScopes.storageKey(plannerCoachId(), selectedWeekId, "calendar"));
     const fallback = iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
     const raw = qsStart || lsStart || fallback;
     const d = parseIsoLocal(raw) || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -371,7 +373,7 @@
 
   function setVisibleMonthStart(date) {
     const nextISO = iso(new Date(date.getFullYear(), date.getMonth(), 1));
-    localStorage.setItem("cweMiniStartMonth", nextISO);
+    localStorage.setItem(PACCoachScopes.storageKey(plannerCoachId(), selectedWeekId, "calendar"), nextISO);
     const url = new URL(window.location.href);
     url.searchParams.set("miniStartMonth", nextISO);
     history.replaceState({}, "", url.toString());
@@ -413,7 +415,7 @@
     `;
     document.getElementById("btn-publish-selected-week")?.addEventListener("click", async () => {
       try {
-        await publishSelectedWeek(selectedWeekId, data);
+        if (!await publishSelectedWeek(selectedWeekId, data)) return;
         alert(ui("publishedOk"));
         await start();
       } catch (e) {
@@ -439,6 +441,7 @@
     const url = new URL("coach-week-editor.html", window.location.href);
     url.searchParams.set("weekId", weekId);
     url.searchParams.set("miniStartMonth", iso(visibleMonthStart()));
+    for (const key of ["scope", "asAdmin", "coachId"]) { const value = new URLSearchParams(location.search).get(key); if (value) url.searchParams.set(key, value); }
     if (mode) url.searchParams.set("mode", mode);
     window.location.href = url.toString();
   }
@@ -641,6 +644,7 @@
   firebase.auth().onAuthStateChanged(async (user) => {
     if (!user) return;
     selectedWeekId = getWeekIdFromUrl() || mondayId();
+    await PACCoachScopes.mountPlanner(plannerCoachId());
     bindNav();
     start().catch(console.error);
   });

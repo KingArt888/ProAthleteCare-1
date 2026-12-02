@@ -53,7 +53,7 @@ function getWeekID() {
 }
 
 let currentWeekId = getWeekIdFromUrl() || getWeekID();
-const STORAGE_KEY = `weeklyPlanData_${currentWeekId}`;
+function planStorageKey() { return PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "plan:" + activeMode); }
 
 const _ctxQs = new URLSearchParams(window.location.search);
 const _ctxAsAdmin = _ctxQs.get("asAdmin") === "1";
@@ -61,9 +61,9 @@ const _ctxCoachId = (_ctxQs.get("coachId") || "").trim();
 
 function coachContextParams() {
   if (_ctxAsAdmin && _ctxCoachId) {
-    return `asAdmin=1&coachId=${encodeURIComponent(_ctxCoachId)}`;
+    return `asAdmin=1&coachId=${encodeURIComponent(_ctxCoachId)}&scope=${encodeURIComponent(PACCoachScopes.scope())}`;
   }
-  return "";
+  return `scope=${encodeURIComponent(PACCoachScopes.scope())}`;
 }
 function templateOwnerCoachId() {
   if (_ctxAsAdmin && _ctxCoachId) return _ctxCoachId;
@@ -71,7 +71,7 @@ function templateOwnerCoachId() {
 }
 function coachTemplateDocId(weekId) {
   const ownerCoachId = templateOwnerCoachId();
-  return ownerCoachId ? `${ownerCoachId}_${weekId}` : String(weekId || "");
+  return PACCoachScopes.docId(ownerCoachId, weekId);
 }
 
 function coachContextQuery(prefix = "&") {
@@ -126,6 +126,8 @@ function applyCoachPlannerNavContext() {
 let activeMode = (_ctxQs.get("mode") === "custom") ? "custom" : "standard"; // standard | custom
 // ========= AUTO-SAVE (debounce) для draft =========
 let _draftSaveTimer = null;
+let _draftReady = false;
+let _editorAuthUid = null;
 function scheduleDraftSave(reason = "") {
   clearTimeout(_draftSaveTimer);
   _draftSaveTimer = setTimeout(() => {
@@ -199,6 +201,10 @@ async function createGlobalNotification({ title, text, weekId, mode, type = "PLA
  * 2. FIREBASE AUTH ІНІЦІАЛІЗАЦІЯ
  */
 firebase.auth().onAuthStateChanged(async (user) => {
+  clearTimeout(_draftSaveTimer);
+  _draftReady = false;
+  _editorAuthUid = user?.uid || null;
+  window.canEditWeek = false;
   if (!user) {
     window.location.href = 'regist.html';
     return;
@@ -207,6 +213,7 @@ firebase.auth().onAuthStateChanged(async (user) => {
 
   const meSnap = await db.collection('users').doc(user.uid).get().catch(() => null);
   const me = (meSnap && meSnap.exists) ? (meSnap.data() || {}) : {};
+  if (firebase.auth().currentUser?.uid !== user.uid) return;
   const rawRole = String(me.role || '').toLowerCase();
   const role = rawRole === 'trainer' ? 'coach' : rawRole;
 
@@ -216,13 +223,13 @@ firebase.auth().onAuthStateChanged(async (user) => {
 
   if (_ctxAsAdmin && _ctxCoachId && !window.isAdmin) {
     alert(_weekUi("accessDenied"));
-    window.location.href = '../platform.html';
+    window.location.href = '../index.html';
     return;
   }
 
   if (!window.canEditWeek) {
     alert(_weekUi("accessDenied"));
-    window.location.href = '../platform.html';
+    window.location.href = '../index.html';
     return;
   }
 
@@ -230,6 +237,7 @@ if (!window.isAdmin) {
     const btnApplyAll = document.getElementById('btn-apply-all');
     if (btnApplyAll) btnApplyAll.style.display = 'none';
   }
+  await PACCoachScopes.mountPlanner(templateOwnerCoachId(), async () => { clearTimeout(_draftSaveTimer); await saveDraftToTemplates(); });
   applyCoachPlannerNavContext();
   // показ тижня зверху
   const info = document.getElementById("coach-week-info");
@@ -274,30 +282,34 @@ function syncActiveModeToMicrocycle(micro) {
 function setMicrocycleToUI(micro) {
   document.querySelectorAll('.activity-type-select').forEach((sel, idx) => {
     const key = `day${idx}`;
-    if (micro && micro[key]) sel.value = micro[key];
+    sel.value = (micro && micro[key]) || "TRAIN";
   });
 }
 
 function getPlanDataFromLocal() {
-  const data = window.PACExerciseTask.ensurePlan(JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  const data = window.PACExerciseTask.ensurePlan(JSON.parse(localStorage.getItem(planStorageKey()) || '{}'));
+  localStorage.setItem(planStorageKey(), JSON.stringify(data));
   return data;
 }
 
 function setPlanDataToLocal(planData) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PACExerciseTask.ensurePlan(planData || {})));
+  localStorage.setItem(planStorageKey(), JSON.stringify(window.PACExerciseTask.ensurePlan(planData || {})));
 }
 
 async function loadDraftFromTemplates() {
+  _draftReady = false;
+  const loadingUid = _editorAuthUid, loadingMode = activeMode;
   try {
     const ref = db.collection('week_templates_drafts').doc(coachTemplateDocId(currentWeekId));
     const snap = await ref.get();
+    if (loadingUid !== firebase.auth().currentUser?.uid || loadingMode !== activeMode) return;
 
     if (!snap.exists) {
       // пустий драфт: просто оновити кольори
       setPlanDataToLocal({});
       setMicrocycleToUI({});
       updateCycleColors();
+      _draftReady = true;
       return;
     }
 
@@ -307,6 +319,7 @@ async function loadDraftFromTemplates() {
     setPlanDataToLocal(block.planData || {});
     setMicrocycleToUI(block.microcyclePreview || {});
     updateCycleColors();
+    _draftReady = true;
 
     const info = document.getElementById("coach-week-info");
     if (info) info.textContent = `${_weekUi("weekEditor")}: ${currentWeekId} | ${_weekUi("mode")}: ${activeMode.toUpperCase()} | ${_weekUi("draftLoaded")} ✅`;
@@ -317,12 +330,14 @@ async function loadDraftFromTemplates() {
 }
 
 async function saveDraftToTemplates() {
+  if (!window.canEditWeek || !_draftReady || firebase.auth().currentUser?.uid !== _editorAuthUid) return;
   const microcyclePreview = getMicrocycleFromUI();
   const planData = getPlanDataFromLocal();
   const resolvedMode = syncActiveModeToMicrocycle(microcyclePreview);
 
   await db.collection('week_templates_drafts').doc(coachTemplateDocId(currentWeekId)).set({
     ownerCoachId: templateOwnerCoachId(),
+    ...PACCoachScopes.meta(),
     [resolvedMode]: {
       microcyclePreview,
       planData
@@ -352,31 +367,10 @@ async function publishTemplates() {
   if (draft.standard) publishPayload.standard = draft.standard;
   if (draft.custom) publishPayload.custom = draft.custom;
 
-  await db.collection('week_templates_published').doc(coachTemplateDocId(currentWeekId)).set({
-  ownerCoachId: templateOwnerCoachId(),
-  ...publishPayload,
-  mode: resolvedMode,
-  planData: block.planData,
-  microcyclePreview: block.microcyclePreview || {}, // ✅ додали
-  publishedAt: firebase.firestore.FieldValue.serverTimestamp(),
-  publishedBy: firebase.auth().currentUser?.uid || null
-}, { merge: true });
-// ✅ GLOBAL notification: "Sunday plan ready"
-if (window.isAdmin) {
-  await createGlobalNotification({
-    type: "PLANS_PREPARED",
-    title: "Плани на тиждень підготовлені ✅",
-    text: "Оберіть день матчу / ігровий мікроцикл, щоб отримати персональний розклад тренувань.",
-    weekId: currentWeekId,
-    mode: resolvedMode
+  await PACCoachScopes.publish(templateOwnerCoachId(), currentWeekId, {
+    ...publishPayload, mode: resolvedMode, planData: block.planData,
+    microcyclePreview: block.microcyclePreview || {}
   });
-}
-
-
-
-
-
-  alert(`${_weekUi("published")} ✅ (${resolvedMode})`);
 }
 
 function chooseModeForAthlete(userData) {
@@ -524,6 +518,8 @@ function bindCoachButtons() {
 
 
   if (btnStd) btnStd.onclick = async () => {
+    clearTimeout(_draftSaveTimer);
+    await saveDraftToTemplates();
     activeMode = "standard";
     setModeButtonsVisual();
     updateModeInUrl();
@@ -531,6 +527,8 @@ function bindCoachButtons() {
   };
 
   if (btnCus) btnCus.onclick = async () => {
+    clearTimeout(_draftSaveTimer);
+    await saveDraftToTemplates();
     activeMode = "custom";
     setModeButtonsVisual();
     updateModeInUrl();
@@ -542,10 +540,10 @@ function bindCoachButtons() {
   };
 
   if (btnPub) btnPub.onclick = async () => {
-    await publishTemplates();
+    try { await publishTemplates(); } catch (e) { console.error(e); alert(PACCoachScopes.t("error")); }
   };
     if (btnApplyAll) btnApplyAll.onclick = async () => {
-  await applyPublishedTemplateToAllAthletes();
+  await publishTemplates();
 };
   // ВАЖЛИВО: форма не має робити submit
   const form = document.getElementById("weekly-plan-form");
@@ -1419,7 +1417,7 @@ window.addExerciseToStatus = function(btn, name, stage, category) {
   const exTemplate = EXERCISE_LIBRARY[stage][category].exercises.find(e => e.name === name);
 
   if (exTemplate) {
-    let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let data = JSON.parse(localStorage.getItem(planStorageKey()) || '{}');
 const key = `status_plan_${status}`;
 
 if (!data[key]) {
@@ -1436,7 +1434,7 @@ if (Array.isArray(data[key])) {
   data[key].exercises.push({ ...exTemplate, planItemId: window.PACExerciseTask.newItemId(), stage, category });
 }
 
-localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PACExerciseTask.ensurePlan(data)));
+localStorage.setItem(planStorageKey(), JSON.stringify(window.PACExerciseTask.ensurePlan(data)));
 
 
     updateCycleColors();
@@ -1458,7 +1456,7 @@ window.removeExerciseFromStatus = function(status, name) {
     return;
   }
 
-  let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  let data = JSON.parse(localStorage.getItem(planStorageKey()) || '{}');
 const key = `status_plan_${status}`;
 
 if (!data[key]) return;
@@ -1470,7 +1468,7 @@ if (Array.isArray(data[key])) {
   data[key].exercises = (data[key].exercises || []).filter(e => e.name !== name);
 }
 
-localStorage.setItem(STORAGE_KEY, JSON.stringify(window.PACExerciseTask.ensurePlan(data)));
+localStorage.setItem(planStorageKey(), JSON.stringify(window.PACExerciseTask.ensurePlan(data)));
 
     updateCycleColors();
 
@@ -1538,7 +1536,7 @@ function initMiniWeekHistory() {
 
   const u = new URL(window.location.href);
   const qsStart = u.searchParams.get("miniStartMonth");
-  const lsStart = localStorage.getItem("cweMiniStartMonth");
+  const lsStart = localStorage.getItem(PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "calendar"));
   const baseStartStr = qsStart || lsStart || (localISO(new Date()).slice(0, 7) + "-01");
   const baseStartDate = _parseIsoLocal(baseStartStr) || new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const startMonth = new Date(baseStartDate.getFullYear(), baseStartDate.getMonth(), 1);
@@ -1566,10 +1564,10 @@ function initMiniWeekHistory() {
   if (btnPrev && !btnPrev.dataset.bound) {
     btnPrev.dataset.bound = "1";
     btnPrev.addEventListener("click", () => {
-      const sm = _parseIsoLocal(localStorage.getItem("cweMiniStartMonth") || baseStartStr) || startMonth;
+      const sm = _parseIsoLocal(localStorage.getItem(PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "calendar")) || baseStartStr) || startMonth;
       const next = new Date(sm.getFullYear(), sm.getMonth() - 1, 1);
       const nextISO = _iso(next);
-      localStorage.setItem("cweMiniStartMonth", nextISO);
+      localStorage.setItem(PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "calendar"), nextISO);
       const url = new URL(window.location.href);
       url.searchParams.set("miniStartMonth", nextISO);
       history.replaceState({}, "", url.toString());
@@ -1579,10 +1577,10 @@ function initMiniWeekHistory() {
   if (btnNext && !btnNext.dataset.bound) {
     btnNext.dataset.bound = "1";
     btnNext.addEventListener("click", () => {
-      const sm = _parseIsoLocal(localStorage.getItem("cweMiniStartMonth") || baseStartStr) || startMonth;
+      const sm = _parseIsoLocal(localStorage.getItem(PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "calendar")) || baseStartStr) || startMonth;
       const next = new Date(sm.getFullYear(), sm.getMonth() + 1, 1);
       const nextISO = _iso(next);
-      localStorage.setItem("cweMiniStartMonth", nextISO);
+      localStorage.setItem(PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "calendar"), nextISO);
       const url = new URL(window.location.href);
       url.searchParams.set("miniStartMonth", nextISO);
       history.replaceState({}, "", url.toString());
@@ -1672,7 +1670,7 @@ function initMiniWeekHistory() {
       }
 
       row.addEventListener('click', () => {
-        localStorage.setItem("cweMiniStartMonth", _iso(startMonth));
+        localStorage.setItem(PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "calendar"), _iso(startMonth));
         const base = 'coach-week-editor.html?weekId=' + monISO + '&miniStartMonth=' + _iso(startMonth);
         window.location.href = base + coachContextQuery("&");
       });

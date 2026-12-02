@@ -1,9 +1,9 @@
 {
-  "build": "coach-groups-20261202-v1",
+  "build": "coach-groups-20261202-v2",
   "files": [
     {
       "file": "js/coach-scopes.js",
-      "sha256": "84362ccb35edd33fed7d14bc8a768b30469aa491e8e3afa2dece23d712f69381"
+      "sha256": "73bc566d85c0e1aad35df9b5e63657683cc35c05f98fdc96ac8524363d904864"
     },
     {
       "file": "js/coach-week-editor.js",
@@ -15,7 +15,7 @@
     },
     {
       "file": "pages/coach-join.html",
-      "sha256": "15d6a3d2c97a72f0211c11bacf9350e479011aca6e8fef1cbf4b30ba0b8b62f4"
+      "sha256": "462d1c20558bad765c8420b614ca58a39fd82a227f03bf2c2800e59960d21cc3"
     },
     {
       "file": "js/coach-dashboard.js",
@@ -27,19 +27,19 @@
     },
     {
       "file": "pages/coach-dashboard.html",
-      "sha256": "1ba931f033a4f7fa066b32449d1bb74424abca35ada763ca9aba9a5bad9fa1ee"
+      "sha256": "3a12ad72301581f04cf92568f4498648d6a9f17a5344e5014bcb26b8395d639d"
     },
     {
       "file": "pages/coach-week-editor.html",
-      "sha256": "452f32dff152a0f4b104ff9dc9899ba0d07435cb3e20b4d2bace90f0d0333834"
+      "sha256": "dc38e1a291ab6503dc38313368b3323cbce8e1b18ce2740309937063f9c3d71d"
     },
     {
       "file": "pages/coach-date-plan.html",
-      "sha256": "fb9be04c9c9ecf14ff43afd6ac91e8a29ee63fa4cc55dae09eb5b8373fa03bc1"
+      "sha256": "c297be0c88164b18a56820211c474409f67ffb33ad07a6ffb16652a5a9eddd40"
     },
     {
       "file": "service-worker.js",
-      "sha256": "1af08a89f7409bd54cc126013278ffde27c50264ca39b1b3ecff1d7974d64cac"
+      "sha256": "c2cbae37ca485873d7fea949bbdeade44e7257ce418bfb76a42829d81609f74d"
     }
   ]
 }

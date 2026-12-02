@@ -109,7 +109,8 @@
   }
   async function invitation(coach,id) {
     const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000)});
-    return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}`,root.location.href).toString();
+    // Invitations must be reachable by athletes even when created on localhost.
+    return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}`,'https://kingart888.github.io/ProAthleteCare-1/gps-iphone-v14/pages/').toString();
   }
   async function mountInviteOptions(host,coach) {
     const copy=host.querySelector('#coach-copy-invite');if(copy)host.append(copy);

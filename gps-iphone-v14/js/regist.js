@@ -127,21 +127,20 @@ async function ensureUserDoc(user) {
 }
 
 const EMAIL_VERIFICATION_RESEND_COOLDOWN_MS = 60 * 1000;
-const EMAIL_CANONICAL_ORIGIN = "https://proathletecare.com";
+
 let lastVerificationEmailSentAt = 0;
 
 function getActionContinueUrl() {
-  const host = String(window.location.hostname || "").toLowerCase();
-  const isProdHost = host === "proathletecare.com" || host === "www.proathletecare.com";
-  const isLocalHost = host === "localhost" || host === "127.0.0.1";
-  const origin = isProdHost
-    ? window.location.origin
-    : (isLocalHost ? window.location.origin : EMAIL_CANONICAL_ORIGIN);
-  const lang = encodeURIComponent(resolveAuthEmailLang());
-  return `${origin}/ProAthleteCare-1/gps-iphone-v14/pages/regist.html?from=email-action&lang=${lang}`;
+  // Preserve the actual site's origin and deployment subdirectory.
+  const url = new URL('regist.html', window.location.href);
+  url.search = ''; url.hash = '';
+  url.searchParams.set('from', 'email-action');
+  url.searchParams.set('lang', resolveAuthEmailLang());
+  return url.toString();
 }
 
 function resolveAuthEmailLang() {
+  if (window.PAC_REG_I18N?.getLang) return window.PAC_REG_I18N.getLang();
   try {
     const raw = String(localStorage.getItem("pac_lang") || "").trim().toLowerCase();
     if (raw === "ua") return "uk";

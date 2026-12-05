@@ -9,14 +9,31 @@
     return SUPPORTED.includes(short) ? short : "en";
   }
 
+  // A language-specific invitation overrides a previous visit's language.
+  const requestedLang = new URLSearchParams(window.location.search).get('lang');
+  if (requestedLang && SUPPORTED.includes(String(requestedLang).toLowerCase().replace('ua','uk'))) {
+    try { window.localStorage.setItem('pac_lang', normalizeLang(requestedLang)); } catch {}
+  }
+  let selectedLang = requestedLang && SUPPORTED.includes(String(requestedLang).toLowerCase().replace('ua','uk')) ? normalizeLang(requestedLang) : '';
   function detectLang() {
+    if (selectedLang) return selectedLang;
     try {
-      const saved = normalizeLang(window.localStorage?.getItem("pac_lang"));
-      if (SUPPORTED.includes(saved)) return saved;
+      const saved = window.localStorage?.getItem('pac_lang');
+      if (saved && SUPPORTED.includes(String(saved).toLowerCase().replace('ua','uk'))) return normalizeLang(saved);
     } catch {}
-    const htmlLang = normalizeLang(document?.documentElement?.lang || "");
-    if (SUPPORTED.includes(htmlLang)) return htmlLang;
-    return normalizeLang(navigator?.language || "en");
+    return normalizeLang(navigator.language || 'en');
+  }
+  const languageSelect = document.getElementById('registration-language');
+  if (languageSelect) {
+    languageSelect.value = detectLang();
+    languageSelect.addEventListener('change', () => {
+      selectedLang = normalizeLang(languageSelect.value);
+      try { window.localStorage.setItem('pac_lang', selectedLang); } catch {}
+      const url = new URL(window.location.href); url.searchParams.set('lang', selectedLang);
+      window.history.replaceState({}, '', url.toString());
+      applyStatic(document);
+      window.dispatchEvent(new CustomEvent('pac:lang-changed', { detail: { lang: selectedLang } }));
+    });
   }
 
   const TEXT = {
@@ -611,4 +628,5 @@
     getLegalHtml
   };
   window.__PAC_REG_I18N_LOADED__ = true;
+  applyStatic(document);
 })();

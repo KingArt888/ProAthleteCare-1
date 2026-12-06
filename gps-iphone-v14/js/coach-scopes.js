@@ -35,7 +35,80 @@
     empty:['No athletes yet. Share an invitation to this group.','Гравців поки немає. Надішліть запрошення до цієї групи.'],
     choose:['Select a group','Виберіть групу']
   });
-  function t(key) { const i=['en','uk','de','ru','es','pt'].indexOf(String(root.localStorage?.getItem('pac_lang')||'uk').replace('ua','uk')); return words[key]?.[i<0?0:i] || words[key]?.[0] || key; }
+  const additionalTranslations = {
+  "unavailable": [
+    "Gruppen sind vorübergehend nicht verfügbar. Bitte später erneut versuchen.",
+    "Группы временно недоступны. Попробуйте позже.",
+    "Los grupos no están disponibles temporalmente. Inténtalo más tarde.",
+    "Os grupos estão temporariamente indisponíveis. Tente novamente mais tarde."
+  ],
+  "setup": [
+    "Gruppe erstellen, ihren Plan öffnen und Athleten einladen.",
+    "Создайте группу, откройте её план и пригласите игроков.",
+    "Crea un grupo, abre su plan e invita a los atletas.",
+    "Crie um grupo, abra o plano e convide os atletas."
+  ],
+  "example": [
+    "z. B. Winter · Stürmer",
+    "Например: Зима · Нападающие",
+    "Por ejemplo: Invierno · Delanteros",
+    "Por exemplo: Inverno · Avançados"
+  ],
+  "openPlan": [
+    "Gruppenplan öffnen",
+    "Открыть план группы",
+    "Abrir plan del grupo",
+    "Abrir plano do grupo"
+  ],
+  "copy": [
+    "Einladung kopieren",
+    "Копировать приглашение",
+    "Copiar invitación",
+    "Copiar convite"
+  ],
+  "copied": [
+    "Link kopiert",
+    "Ссылка скопирована",
+    "Enlace copiado",
+    "Link copiado"
+  ],
+  "inviteHint": [
+    "7 Tage gültig. Athleten melden sich an und beantragen den Beitritt; Sie bestätigen ihn hier. Veröffentlichen Sie den Gruppenplan nach der Bestätigung der Mitglieder.",
+    "Действует 7 дней. Игроки входят и подают заявку; вы подтверждаете её здесь. Опубликуйте план группы после подтверждения участников.",
+    "Válida durante 7 días. Los atletas inician sesión y solicitan unirse; tú los apruebas aquí. Publica el plan después de aprobar a los miembros.",
+    "Válido por 7 dias. Os atletas entram e solicitam adesão; você aprova aqui. Publique o plano após aprovar os membros."
+  ],
+  "members": [
+    "Gruppenmitglieder",
+    "Участники группы",
+    "Miembros del grupo",
+    "Membros do grupo"
+  ],
+  "empty": [
+    "Noch keine Athleten. Teilen Sie eine Einladung zu dieser Gruppe.",
+    "Игроков пока нет. Отправьте приглашение в эту группу.",
+    "Todavía no hay atletas. Comparte una invitación a este grupo.",
+    "Ainda não há atletas. Compartilhe um convite para este grupo."
+  ],
+  "choose": [
+    "Gruppe auswählen",
+    "Выберите группу",
+    "Seleccionar grupo",
+    "Selecionar grupo"
+  ]
+};
+  for (const [key, values] of Object.entries(additionalTranslations)) words[key] = words[key].slice(0, 2).concat(values);
+  const languages = ['en','uk','de','ru','es','pt'];
+  const normalizeLanguage = value => String(value || '').toLowerCase().split('-')[0].replace('ua','uk');
+  const requestedLanguage = normalizeLanguage(new URLSearchParams(root.location?.search || '').get('lang'));
+  if (languages.includes(requestedLanguage)) { try { root.localStorage.setItem('pac_lang', requestedLanguage); } catch {} }
+  function language() {
+    let saved;try { saved=normalizeLanguage(root.localStorage?.getItem('pac_lang')); } catch {}
+    if(languages.includes(saved))return saved;
+    if(languages.includes(requestedLanguage))return requestedLanguage;
+    const browser=normalizeLanguage(root.navigator?.language);return languages.includes(browser)?browser:'en';
+  }
+  function t(key) { return words[key]?.[languages.indexOf(language())] || words[key]?.[0] || key; }
   function scope() { return new URLSearchParams(root.location.search).get('scope') || ''; }
   function docId(coach, week, id=scope()) { return id ? `${coach}_scope_${encodeURIComponent(id)}_${week}` : `${coach}_${week}`; }
   function storageKey(coach, week, key) { return `pacCoach:${coach}:${scope()||'default'}:${week}:${key}`; }
@@ -110,7 +183,7 @@
   async function invitation(coach,id) {
     const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000)});
     // Invitations must be reachable by athletes even when created on localhost.
-    return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}`,'https://kingart888.github.io/ProAthleteCare-1/gps-iphone-v14/pages/').toString();
+    return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}&lang=${encodeURIComponent(language())}`,'https://kingart888.github.io/ProAthleteCare-1/gps-iphone-v14/pages/').toString();
   }
   async function mountInviteOptions(host,coach) {
     const copy=host.querySelector('#coach-copy-invite');if(copy)host.append(copy);
@@ -158,11 +231,12 @@
         await r.ref.delete();await render();
       });}
     }await render();
+    root.addEventListener('pac:lang-changed',()=>{if(host.isConnected)render(host.querySelector('#coach-invite-scope')?.value || '').catch(console.error);});
   }
   async function join() {
-    const host=document.querySelector('main');el('h1',t('invite'),host);const a=el('a',t('login'),host);a.href='regist.html';a.target='_blank';a.rel='noopener';
+    const host=document.querySelector('main');el('h1',t('invite'),host);const a=el('a',t('login'),host);a.href='regist.html?lang='+encodeURIComponent(language());document.documentElement.lang=language();a.target='_blank';a.rel='noopener';
     button(t('request'),host,async()=>{const u=root.firebase.auth().currentUser;if(!u)throw Error('SIGN_IN');const token=new URLSearchParams(root.location.search).get('invite');const s=await db().collection('coach_scope_invites').doc(token).get();if(!s.exists)throw Error('INVITE');const d=s.data();await db().collection('coach_join_requests').doc(u.uid).set({ownerCoachId:d.ownerCoachId,scopeId:d.scopeId,inviteId:token,displayName:u.displayName||u.email||u.uid});alert(t('pending'));});
   }
-  const api={t,scope,docId,storageKey,meta,scopes,recipients,deliver,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
+  const api={t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
   root.PACCoachScopes=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

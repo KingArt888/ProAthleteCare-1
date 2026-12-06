@@ -30,7 +30,7 @@
     openPlan:['Open group plan','Відкрити план групи'],
     copy:['Copy invitation','Копіювати запрошення'],
     copied:['Link copied','Посилання скопійовано'],
-    inviteHint:['Valid for 7 days. Athletes sign in and request to join; you approve them here. Publish the group plan after approving its members.','Діє 7 днів. Гравці входять і подають запит; ви підтверджуєте їх тут. Після підтвердження учасників опублікуйте план групи.'],
+    inviteHint:['Valid for up to 7 days. Athletes sign in and request to join; you approve them here. Publish the group plan after approving its members.','Діє до 7 днів. Гравці входять і подають запит; ви підтверджуєте їх тут. Після підтвердження учасників опублікуйте план групи.'],
     members:['Group members','Учасники групи'],
     empty:['No athletes yet. Share an invitation to this group.','Гравців поки немає. Надішліть запрошення до цієї групи.'],
     choose:['Select a group','Виберіть групу']
@@ -73,10 +73,10 @@
     "Link copiado"
   ],
   "inviteHint": [
-    "7 Tage gültig. Athleten melden sich an und beantragen den Beitritt; Sie bestätigen ihn hier. Veröffentlichen Sie den Gruppenplan nach der Bestätigung der Mitglieder.",
-    "Действует 7 дней. Игроки входят и подают заявку; вы подтверждаете её здесь. Опубликуйте план группы после подтверждения участников.",
-    "Válida durante 7 días. Los atletas inician sesión y solicitan unirse; tú los apruebas aquí. Publica el plan después de aprobar a los miembros.",
-    "Válido por 7 dias. Os atletas entram e solicitam adesão; você aprova aqui. Publique o plano após aprovar os membros."
+    "Bis zu 7 Tage gültig. Athleten melden sich an und beantragen den Beitritt; Sie bestätigen ihn hier. Veröffentlichen Sie den Gruppenplan nach der Bestätigung der Mitglieder.",
+    "Действует до 7 дней. Игроки входят и подают заявку; вы подтверждаете её здесь. Опубликуйте план группы после подтверждения участников.",
+    "Válida hasta 7 días. Los atletas inician sesión y solicitan unirse; tú los apruebas aquí. Publica el plan después de aprobar a los miembros.",
+    "Válido por até 7 dias. Os atletas entram e solicitam adesão; você aprova aqui. Publique o plano após aprovar os membros."
   ],
   "members": [
     "Gruppenmitglieder",
@@ -180,8 +180,9 @@
     s.onchange=async()=>{s.disabled=true;try{if(beforeChange)await beforeChange();const u=new URL(root.location.href);s.value?u.searchParams.set('scope',s.value):u.searchParams.delete('scope');root.location.href=u.toString();}catch(e){s.disabled=false;s.value=scope();alert(t('error'));}};
     document.querySelectorAll('a[href*="coach-week-editor.html"],a[href*="coach-date-plan.html"]').forEach(a=>{const u=new URL(a.href);if(scope())u.searchParams.set('scope',scope());for(const k of ['asAdmin','coachId']){const v=new URLSearchParams(root.location.search).get(k);if(v)u.searchParams.set(k,v);}a.href=u.toString();});
   }
+  // Stay below the server-enforced seven-day cap despite small client clock skew.
   async function invitation(coach,id) {
-    const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000)});
+    const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000-5*60*1000)});
     // Invitations must be reachable by athletes even when created on localhost.
     return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}&lang=${encodeURIComponent(language())}`,'https://kingart888.github.io/ProAthleteCare-1/gps-iphone-v14/pages/').toString();
   }

@@ -251,9 +251,9 @@
     return blockFromDoc(data?.draft, mode) || blockFromDoc(data?.published, mode);
   }
 
-  function planForStatus(planData, status) {
+  function planForStatus(planData, status, variantIndex) {
     const raw = planData?.[`status_plan_${status}`];
-    const planObj = Array.isArray(raw) ? (raw[0] || { exercises: [] }) : (raw || { exercises: [] });
+    const planObj = (Array.isArray(raw) ? raw[variantIndex] : variantIndex === 0 ? raw : null) || { exercises: [] };
     return Array.isArray(planObj.exercises) ? planObj.exercises : [];
   }
 
@@ -471,7 +471,7 @@
         const date = new Date(weekStart);
         date.setDate(weekStart.getDate() + idx);
         const dayStatus = statuses[idx];
-        const exercises = planForStatus(block.planData || {}, dayStatus);
+        const exercises = planForStatus(block.planData || {}, dayStatus, statuses.slice(0, idx).filter(s => s === dayStatus).length);
         const names = exercises.slice(0, 2).map((ex) => escapeHtml(ex.name || ex.title || "Exercise"));
         const namesHtml = names.length ? names.join(" · ") : escapeHtml(ui("noPlan"));
         return `

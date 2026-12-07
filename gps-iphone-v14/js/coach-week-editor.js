@@ -1174,10 +1174,20 @@ function coachDoseSummary(ex) {
   return `${p.sets ?? '—'} × ${amount} · kg: ${p.loadKg ?? '—'} · ${coachDoseText('rest')}: ${p.restSec ?? '—'} · %1RM: ${p.trainingPercent1RM ?? '—'}`;
 }
 
-function openCoachDose(status, itemId) {
+function coachVariantIndex(dayIndex, status) {
+  return Array.from(document.querySelectorAll('#md-colors-row .md-status')).slice(0, dayIndex).filter(el => el.textContent.trim() === status).length;
+}
+function editableCoachVariant(data, status, dayIndex) {
+  const key = `status_plan_${status}`, index = coachVariantIndex(dayIndex, status);
+  if (!Array.isArray(data[key])) data[key] = data[key] ? [data[key]] : [];
+  while (data[key].length <= index) data[key].push({ exercises: [] });
+  return data[key][index];
+}
+function openCoachDose(status, itemId, dayIndex = 0) {
   if (!window.canEditWeek) return;
   const data = getPlanDataFromLocal(), raw = data[`status_plan_${status}`];
-  const ex = (Array.isArray(raw) ? raw[0] : raw)?.exercises?.find(item => item.planItemId === itemId);
+  const variantIndex = coachVariantIndex(dayIndex, status);
+  const ex = (Array.isArray(raw) ? raw[variantIndex] : variantIndex === 0 ? raw : null)?.exercises?.find(item => item.planItemId === itemId);
   if (!ex) return;
   const task = window.PACExerciseTask.resolve(ex);
   if (task.mode !== 'gym' || ex.drillId || ex.tacticalDrill) return;
@@ -1219,10 +1229,10 @@ function openCoachDose(status, itemId) {
       if (!window.canEditWeek || owner !== templateOwnerCoachId() || week !== currentWeekId || mode !== activeMode) throw Error('PLAN_CHANGED_REOPEN');
       const values = {unit: unit.value};
       for (const [key,input] of Object.entries(fields)) values[key] = input.value === '' ? null : Number(input.value);
-      const next = window.PACExerciseTask.editGymPlan(getPlanDataFromLocal(), {variantKey:status,variantIndex:0}, itemId, values, expected);
+      const next = window.PACExerciseTask.editGymPlan(getPlanDataFromLocal(), {variantKey:status,variantIndex}, itemId, values, expected);
       setPlanDataToLocal(next);
       const block = next[`status_plan_${status}`];
-      expected = JSON.stringify((Array.isArray(block) ? block[0] : block).exercises.find(item => item.planItemId === itemId));
+      expected = JSON.stringify((Array.isArray(block) ? block[variantIndex] : block).exercises.find(item => item.planItemId === itemId));
       clearTimeout(_draftSaveTimer);
       await saveDraftToTemplates();
       updateCycleColors(); dialog.close();
@@ -1244,9 +1254,8 @@ function renderExercisesByStatus(dayIndex, status) {
   // 2) [ { exercises: [] }, { exercises: [] } ]
   const rawPlan = data[`status_plan_${status}`];
 
-  const planObj = Array.isArray(rawPlan)
-    ? (rawPlan[0] || { exercises: [] })   // беремо 1-й варіант як базовий
-    : (rawPlan || { exercises: [] });
+  const variantIndex = coachVariantIndex(dayIndex, status);
+  const planObj = (Array.isArray(rawPlan) ? rawPlan[variantIndex] : variantIndex === 0 ? rawPlan : null) || { exercises: [] };
 
   const exercises = Array.isArray(planObj.exercises) ? planObj.exercises.filter(ex=>window.PACExerciseContent?.isAvailable(ex)!==false) : [];
 
@@ -1297,14 +1306,14 @@ function renderExercisesByStatus(dayIndex, status) {
   container.innerHTML = html;
 
   container.querySelectorAll('.coach-dose-edit').forEach(button => {
-    button.addEventListener('click', () => openCoachDose(status, button.dataset.item));
+    button.addEventListener('click', () => openCoachDose(status, button.dataset.item, dayIndex));
   });
 
   container.querySelectorAll('.remove-ex-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const st = btn.dataset.status;
       const name = decodeURIComponent(btn.dataset.name || "");
-      removeExerciseFromStatus(st, name);
+      removeExerciseFromStatus(st, name, dayIndex);
     });
   });
 
@@ -1312,7 +1321,7 @@ function renderExercisesByStatus(dayIndex, status) {
     btn.addEventListener('click', () => {
       const st = btn.dataset.status;
       const stage = btn.dataset.stage;
-      openExerciseModal(st, stage);
+      openExerciseModal(st, stage, dayIndex);
     });
   });
 }
@@ -1338,7 +1347,8 @@ function coachFormatExerciseZonesCompact(ex) {
     return parts.join(" • ");
 }
 
-window.openExerciseModal = function (status, stage) {
+window.openExerciseModal = function (status, stage, dayIndex = 0) {
+    window.currentAddDayIndex = dayIndex;
     window.currentAddStatus = status;
     window.currentAddStage = stage;
 
@@ -1411,7 +1421,7 @@ window.openExerciseModal = function (status, stage) {
 window.addEventListener("pac:drill-library-updated", () => {
     const modal = document.getElementById('exercise-selection-modal');
     if (modal?.style?.display === 'flex' && window.currentAddStatus && window.currentAddStage) {
-        window.openExerciseModal(window.currentAddStatus, window.currentAddStage);
+        window.openExerciseModal(window.currentAddStatus, window.currentAddStage, window.currentAddDayIndex);
     }
 });
 
@@ -1427,21 +1437,9 @@ window.addExerciseToStatus = function(btn, name, stage, category) {
 
   if (exTemplate) {
     let data = JSON.parse(localStorage.getItem(planStorageKey()) || '{}');
-const key = `status_plan_${status}`;
-
-if (!data[key]) {
-  data[key] = { exercises: [] };
-}
-
-// якщо формат масив — пишемо в [0]
-if (Array.isArray(data[key])) {
-  if (!data[key][0]) data[key][0] = { exercises: [] };
-  if (!Array.isArray(data[key][0].exercises)) data[key][0].exercises = [];
-  data[key][0].exercises.push({ ...exTemplate, planItemId: window.PACExerciseTask.newItemId(), stage, category });
-} else {
-  if (!Array.isArray(data[key].exercises)) data[key].exercises = [];
-  data[key].exercises.push({ ...exTemplate, planItemId: window.PACExerciseTask.newItemId(), stage, category });
-}
+const plan = editableCoachVariant(data, status, window.currentAddDayIndex || 0);
+if (!Array.isArray(plan.exercises)) plan.exercises = [];
+plan.exercises.push({ ...exTemplate, planItemId: window.PACExerciseTask.newItemId(), stage, category });
 
 localStorage.setItem(planStorageKey(), JSON.stringify(window.PACExerciseTask.ensurePlan(data)));
 
@@ -1458,7 +1456,7 @@ localStorage.setItem(planStorageKey(), JSON.stringify(window.PACExerciseTask.ens
 
 
 
-window.removeExerciseFromStatus = function(status, name) {
+window.removeExerciseFromStatus = function(status, name, dayIndex = 0) {
   // ✅ Захист: тільки тренер
   if (!window.canEditWeek) {
     alert(_weekT('coachOnlyEdit'));
@@ -1466,16 +1464,8 @@ window.removeExerciseFromStatus = function(status, name) {
   }
 
   let data = JSON.parse(localStorage.getItem(planStorageKey()) || '{}');
-const key = `status_plan_${status}`;
-
-if (!data[key]) return;
-
-if (Array.isArray(data[key])) {
-  if (!data[key][0]) return;
-  data[key][0].exercises = (data[key][0].exercises || []).filter(e => e.name !== name);
-} else {
-  data[key].exercises = (data[key].exercises || []).filter(e => e.name !== name);
-}
+const plan = editableCoachVariant(data, status, dayIndex);
+plan.exercises = (plan.exercises || []).filter(e => e.name !== name);
 
 localStorage.setItem(planStorageKey(), JSON.stringify(window.PACExerciseTask.ensurePlan(data)));
 

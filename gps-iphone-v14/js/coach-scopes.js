@@ -99,6 +99,7 @@
 };
   for (const [key, values] of Object.entries(additionalTranslations)) words[key] = words[key].slice(0, 2).concat(values);
   Object.assign(words,{"subgroups":["Team groups","Групи команди","Gruppen des Teams","Группы команды","Grupos del equipo","Grupos da equipe"],"attach":["Add existing group","Додати наявну групу","Bestehende Gruppe hinzufügen","Добавить существующую группу","Añadir grupo existente","Adicionar grupo existente"],"joinIntro":["Use your existing account or register once. Your invitation will stay with you through email confirmation and onboarding.","Увійдіть у наявний акаунт або зареєструйтесь один раз. Запрошення збережеться під час підтвердження пошти та онбордингу.","Melden Sie sich mit Ihrem bestehenden Konto an oder registrieren Sie sich einmal. Ihre Einladung bleibt während der E-Mail-Bestätigung und Einrichtung erhalten.","Войдите в существующий аккаунт или зарегистрируйтесь один раз. Приглашение сохранится при подтверждении почты и настройке профиля.","Inicia sesión con tu cuenta o regístrate una vez. La invitación se conservará durante la confirmación del correo y la configuración.","Entre com sua conta ou registre-se uma vez. O convite será mantido durante a confirmação do e-mail e a configuração."],"signIn":["Sign in / register","Увійти / зареєструватись","Anmelden / registrieren","Войти / зарегистрироваться","Iniciar sesión / registrarse","Entrar / registrar-se"],"finishProfile":["Confirm email and complete your profile","Підтвердити пошту та завершити профіль","E-Mail bestätigen und Profil vervollständigen","Подтвердить почту и завершить профиль","Confirmar correo y completar perfil","Confirmar e-mail e concluir perfil"],"expired":["This invitation is unavailable or expired. Ask your coach for a new link.","Запрошення недоступне або прострочене. Попросіть тренера надати нове посилання.","Diese Einladung ist nicht verfügbar oder abgelaufen. Bitten Sie Ihren Trainer um einen neuen Link.","Приглашение недоступно или просрочено. Попросите тренера прислать новую ссылку.","La invitación no está disponible o ha caducado. Pide otro enlace a tu entrenador.","O convite está indisponível ou expirou. Peça um novo link ao treinador."],"wrongAccount":["Use an athlete account to join this group.","Для вступу до групи використайте акаунт гравця.","Verwenden Sie ein Athletenkonto, um dieser Gruppe beizutreten.","Для вступления в группу используйте аккаунт игрока.","Usa una cuenta de atleta para unirte al grupo.","Use uma conta de atleta para entrar no grupo."],"switchAccount":["Use another account","Увійти іншим акаунтом","Anderes Konto verwenden","Войти в другой аккаунт","Usar otra cuenta","Usar outra conta"],"joined":["Membership confirmed. Open your plan.","Участь підтверджено. Відкрийте свій план.","Mitgliedschaft bestätigt. Öffnen Sie Ihren Plan.","Участие подтверждено. Откройте свой план.","Membresía confirmada. Abre tu plan.","Participação confirmada. Abra seu plano."],"myPlan":["Open my plan","Відкрити мій план","Meinen Plan öffnen","Открыть мой план","Abrir mi plan","Abrir meu plano"],"loading":["Loading invitation…","Завантаження запрошення…","Einladung wird geladen…","Загрузка приглашения…","Cargando invitación…","Carregando convite…"]});
+  words.futureMembers=['New members receive published plans after coach approval. Existing plans are preserved.','Нові учасники отримають опубліковані плани після підтвердження тренером. Наявні плани зберігаються.','Neue Mitglieder erhalten veröffentlichte Pläne nach Trainerfreigabe. Bestehende Pläne bleiben erhalten.','Новые участники получат опубликованные планы после подтверждения тренером. Существующие планы сохраняются.','Los nuevos miembros reciben los planes publicados tras la aprobación. Se conservan los planes existentes.','Novos membros recebem os planos publicados após aprovação. Os planos existentes são preservados.'];
   const languages = ['en','uk','de','ru','es','pt'];
   const normalizeLanguage = value => String(value || '').toLowerCase().split('-')[0].replace('ua','uk');
   const requestedLanguage = normalizeLanguage(new URLSearchParams(root.location?.search || '').get('lang'));
@@ -142,6 +143,7 @@
     if(!scope()){option(select,'',t('all'));option(select,'selected',t('selected'));}
     list.filter(s=>!scope()||s.id===scope()).forEach(s=>option(select,s.id,label(s)));
     if(scope()&&!select.options.length){dialog.remove();throw Error('SCOPE_ACCESS');}
+    if(scope())el('p',t('futureMembers'),dialog);
     const box=el('div',null,dialog);
     rows.forEach(r=>{const l=el('label',null,box);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;l.append(document.createTextNode(r.displayName||r.email||r.id));});
     const refresh=()=>{box.hidden=select.value!=='selected';};select.onchange=refresh;refresh();
@@ -149,7 +151,7 @@
       dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
       button(t('cancel'),dialog,()=>finish(null));button(t('publish'),dialog,async()=>{
         const selected=select.value==='selected'?rows.filter(r=>Array.from(box.querySelectorAll('input:checked')).some(c=>c.value===r.id)):await recipients(coach,select.value,rows);
-        if(!selected.length)throw Error('NO_RECIPIENTS');finish(selected);
+        if(!selected.length&&!scope())throw Error('NO_RECIPIENTS');finish(selected);
       });dialog.showModal();});
   }
   // Never replace an existing prescription: it may contain overrides or completed exercise IDs.
@@ -169,20 +171,35 @@
       });if(result)assigned++;else preserved++;
     }return {assigned,preserved};
   }
+  async function deliverPublishedToMembers(coach, ids, scopeIds) {
+    if(!ids.length||!scopeIds.some(Boolean))return;
+    const snapshots=await db().collection('week_templates_published').where('ownerCoachId','==',coach).get();
+    const now=new Date();now.setDate(now.getDate()-((now.getDay()+6)%7));
+    const monday=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+    for(const id of scopeIds.filter(Boolean)){
+      const members=new Set(await memberIds(id)),rows=ids.filter(uid=>members.has(uid)).map(id=>({id}));
+      if(!rows.length)continue;
+      for(const snapshot of snapshots.docs){const data=snapshot.data(),week=snapshot.id.slice(-10);
+        if(data.scopeId!==id||data.autoAssignNewMembers!==true||!/^\d{4}-\d{2}-\d{2}$/.test(week)||week<monday)continue;
+        await deliver(coach,week,data,rows,id);
+        await snapshot.ref.update({recipientIds:root.firebase.firestore.FieldValue.arrayUnion(...rows.map(r=>r.id))});
+      }
+    }
+  }
   async function publish(coach,week,payload) {
     if(coach!==root.firebase.auth().currentUser.uid && new URLSearchParams(root.location.search).get('asAdmin')!=='1'){alert(root.PACTeamStaff.t('ownerOnly'));return false;}
     const rows=await selectRecipients(coach);if(!rows)return false;
     const ref=db().collection('week_templates_published').doc(docId(coach,week));
-    await ref.set({...payload,ownerCoachId:coach,...meta(),recipientIds:rows.map(r=>r.id),publishedBy:root.firebase.auth().currentUser.uid,publishedAt:root.firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await ref.set({...payload,ownerCoachId:coach,...meta(),autoAssignNewMembers:!!scope(),recipientIds:rows.map(r=>r.id),publishedBy:root.firebase.auth().currentUser.uid,publishedAt:root.firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     const result=await deliver(coach,week,payload,rows);
-    alert(`${t('protected')} ${result.assigned} / ${result.preserved}`);return true;
+    alert(`${scope()?t('futureMembers')+'\n':''}${t('protected')} ${result.assigned} / ${result.preserved}`);return true;
   }
   async function mountPlanner(coach,beforeChange) {
     coach=owner()||coach;
     const list=await scopes(coach);if(scope()&&!list.some(s=>s.id===scope()))throw Error('SCOPE_ACCESS');
     plannerOwner=list.find(g=>g.id===scope())?.ownerCoachId || coach;
-    const host=el('section',null);host.className='ud-card';const l=el('label',t('title')+' ',host),s=el('select',null,l);
-    option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();document.querySelector('main').prepend(host);
+    const host=el('section',null);host.className='ud-card coach-planning-scope';const l=el('label',t('title')+' ',host),s=el('select',null,l);
+    option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();const actions=document.getElementById('btn-publish')?.parentElement;if(actions)actions.append(host);else{const history=document.getElementById('week-history-mini');if(history)history.after(host);else document.querySelector('main').append(host);}
     if(plannerOwner!==root.firebase.auth().currentUser?.uid)el('p',root.PACTeamStaff.t('hint'),host);
     s.onchange=async()=>{s.disabled=true;try{if(beforeChange)await beforeChange();const u=new URL(root.location.href);s.value?u.searchParams.set('scope',s.value):u.searchParams.delete('scope');root.location.href=u.toString();}catch(e){s.disabled=false;s.value=scope();alert(t('error'));}};
     document.querySelectorAll('a[href*="coach-week-editor.html"],a[href*="coach-date-plan.html"]').forEach(a=>{const u=new URL(a.href);if(scope())u.searchParams.set('scope',scope());for(const k of ['asAdmin','coachId']){const v=new URLSearchParams(root.location.search).get(k);if(v)u.searchParams.set(k,v);}a.href=u.toString();});
@@ -246,13 +263,14 @@
         plan.href=`coach-week-editor.html?scope=${encodeURIComponent(id)}`;invite.disabled=true;let ids;try{ids=new Set(await memberIds(id));}catch(e){el('p',t('unavailable'),members).setAttribute('role','alert');return;}finally{invite.disabled=false;}if(choose.value!==id)return;
         el('h3',t('members'),members);if(!rows.length)el('p',t('empty'),members);
         rows.forEach(r=>{const l=el('label',null,members);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;c.checked=ids.has(r.id);l.append(document.createTextNode(r.displayName||r.email||r.id));});
-        button(t('save'),members,async()=>{for(const c of members.querySelectorAll('input')){const ref=db().collection('coach_scopes').doc(id).collection('members').doc(c.value);if(c.checked){if(!ids.has(c.value))await ref.set({userId:c.value});const group=list.find(s=>s.id===id);if(group.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(c.value).set({userId:c.value});}if(!c.checked&&ids.has(c.value)){for(const group of list.filter(s=>s.teamId===id))await db().collection('coach_scopes').doc(group.id).collection('members').doc(c.value).delete();await ref.delete();}}await choose.onchange();});
+        button(t('save'),members,async()=>{for(const c of members.querySelectorAll('input')){const ref=db().collection('coach_scopes').doc(id).collection('members').doc(c.value);if(c.checked){if(!ids.has(c.value))await ref.set({userId:c.value});const group=list.find(s=>s.id===id);if(group.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(c.value).set({userId:c.value});}if(!c.checked&&ids.has(c.value)){for(const group of list.filter(s=>s.teamId===id))await db().collection('coach_scopes').doc(group.id).collection('members').doc(c.value).delete();await ref.delete();}}await deliverPublishedToMembers(coach,Array.from(members.querySelectorAll('input:checked')).map(c=>c.value),[id,chosen.teamId]);await choose.onchange();});
       };
       await choose.onchange();
       const pending=await db().collection('coach_join_requests').where('ownerCoachId','==',coach).get();
       for(const r of pending.docs){const p=r.data();const group=list.find(s=>s.id===p.scopeId);const line=el('p',(p.displayName||r.id)+(group?' · '+group.name:''),host);line.className='scope-request';button(t('approve'),line,async()=>{
         await db().runTransaction(async tx=>{const ref=db().collection('users').doc(r.id),u=await tx.get(ref);if(!u.exists||(u.data().coachId&&u.data().coachId!==coach))throw Error('ALREADY_ASSIGNED');tx.update(ref,{coachId:coach});});
         if(p.scopeId){await db().collection('coach_scopes').doc(p.scopeId).collection('members').doc(r.id).set({userId:r.id});const group=list.find(s=>s.id===p.scopeId);if(group?.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(r.id).set({userId:r.id});}
+        if(p.scopeId)await deliverPublishedToMembers(coach,[r.id],[p.scopeId,group?.teamId]);
         await r.ref.delete();await render();
       });}
     }await render();
@@ -289,6 +307,6 @@
     root.firebase.auth().onAuthStateChanged(render);
   }
 
-  const api={resolvedOwner,t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
+  const api={resolvedOwner,t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,deliverPublishedToMembers,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
   root.PACCoachScopes=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

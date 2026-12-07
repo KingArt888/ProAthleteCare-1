@@ -1,0 +1,4 @@
+.coach-planning-scope{margin:0;padding:8px 12px;align-self:center;max-width:100%;background:#242424;border:1px solid #555;border-radius:10px}
+.coach-planning-scope label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.coach-planning-scope select,#weekly-plan-form select,dialog.ud-card select{color-scheme:dark;background:#333;color:#eee;border:1px solid #666;border-radius:6px;padding:8px;max-width:100%;font:inherit}
+.coach-planning-scope option,#weekly-plan-form option,dialog.ud-card option{background:#333;color:#eee}

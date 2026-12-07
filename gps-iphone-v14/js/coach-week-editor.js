@@ -53,6 +53,19 @@ function getWeekID() {
 }
 
 let currentWeekId = getWeekIdFromUrl() || getWeekID();
+function weekDayDate(index) {
+  const date = _parseIsoLocal(currentWeekId);
+  date.setDate(date.getDate() + index);
+  return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+}
+function weekDateRange() { return `${weekDayDate(0)} – ${weekDayDate(6)}`; }
+function renderWeekDates() {
+  const headers = document.querySelectorAll('.weekly-table thead th');
+  const labels = ['dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun'];
+  labels.forEach((key, index) => {
+    if (headers[index + 1]) headers[index + 1].textContent = `${_weekUi(key)} · ${weekDayDate(index)}`;
+  });
+}
 function planStorageKey() { return PACCoachScopes.storageKey(templateOwnerCoachId(), currentWeekId, "plan:" + activeMode); }
 
 const _ctxQs = new URLSearchParams(window.location.search);
@@ -241,7 +254,7 @@ if (!window.isAdmin) {
   applyCoachPlannerNavContext();
   // показ тижня зверху
   const info = document.getElementById("coach-week-info");
-  if (info) info.textContent = `${_weekUi("weekEditor")}: ${currentWeekId} | ${_weekUi("mode")}: ${activeMode.toUpperCase()}`;
+  if (info) info.textContent = `${_weekUi("weekEditor")}: ${weekDateRange()} | ${_weekUi("mode")}: ${activeMode.toUpperCase()}`;
 
   // підключаємо кнопки
   bindCoachButtons();
@@ -322,7 +335,7 @@ async function loadDraftFromTemplates() {
     _draftReady = true;
 
     const info = document.getElementById("coach-week-info");
-    if (info) info.textContent = `${_weekUi("weekEditor")}: ${currentWeekId} | ${_weekUi("mode")}: ${activeMode.toUpperCase()} | ${_weekUi("draftLoaded")} ✅`;
+    if (info) info.textContent = `${_weekUi("weekEditor")}: ${weekDateRange()} | ${_weekUi("mode")}: ${activeMode.toUpperCase()} | ${_weekUi("draftLoaded")} ✅`;
 
   } catch (e) {
     console.error("loadDraftFromTemplates error:", e);
@@ -346,7 +359,7 @@ async function saveDraftToTemplates() {
   }, { merge: true });
 
   const info = document.getElementById("coach-week-info");
-  if (info) info.textContent = `${_weekUi("savedDraft")} ✅ | ${_weekUi("week")}: ${currentWeekId} | ${_weekUi("mode")}: ${resolvedMode.toUpperCase()}`;
+  if (info) info.textContent = `${_weekUi("savedDraft")} ✅ | ${_weekUi("week")}: ${weekDateRange()} | ${_weekUi("mode")}: ${resolvedMode.toUpperCase()}`;
 }
 
 async function publishTemplates() {
@@ -1061,16 +1074,7 @@ function applyWeekEditorI18n() {
     addSel.textContent = `${_weekUi("addSelected")} (${m ? m[1] : "0"})`;
   }
 
-  const th = document.querySelectorAll(".weekly-table thead th");
-  if (th.length >= 8) {
-    th[1].textContent = _weekUi("dayMon");
-    th[2].textContent = _weekUi("dayTue");
-    th[3].textContent = _weekUi("dayWed");
-    th[4].textContent = _weekUi("dayThu");
-    th[5].textContent = _weekUi("dayFri");
-    th[6].textContent = _weekUi("daySat");
-    th[7].textContent = _weekUi("daySun");
-  }
+  renderWeekDates();
 
   document.querySelectorAll(".activity-type-select").forEach((sel) => {
     const oTrain = sel.querySelector('option[value="TRAIN"]');
@@ -1083,6 +1087,7 @@ function applyWeekEditorI18n() {
 }
 
 function updateCycleColors() {
+    renderWeekDates();
     const activitySelects = document.querySelectorAll('.activity-type-select');
     const dayCells = document.querySelectorAll('#md-colors-row .cycle-day');
     const dayNamesShort = _weekT('dayShort');
@@ -1140,7 +1145,7 @@ function updateCycleColors() {
         
         const titleEl = document.getElementById(`md-title-${idx}`);
         if (titleEl) {
-            titleEl.innerHTML = `<span class="md-status-label ${style.colorClass}">${finalStatus}</span> (${dayNamesShort[idx]})`;
+            titleEl.innerHTML = `<span class="md-status-label ${style.colorClass}">${finalStatus}</span> (${dayNamesShort[idx]} · ${weekDayDate(idx)})`;
         }
         renderExercisesByStatus(idx, finalStatus);
     });

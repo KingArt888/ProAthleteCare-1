@@ -481,7 +481,7 @@ return;
             if (isAdminEmail || role === 'admin') {
                 window.location.href = "../admin.html";
             } else if (role === 'coach') {
-                window.location.href = "coach-dashboard.html";
+                window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "coach-dashboard.html";
             } else {
                 window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "dashboard_user.html";
             }
@@ -864,7 +864,7 @@ return;
             const role = rawRole === 'trainer' ? 'coach' : rawRole;
             const isAdminEmail = String(user.email || '').toLowerCase() === "kulyk015@gmail.com";
             if (isAdminEmail || role === "admin") window.location.href = "../admin.html";
-            else if (role === "coach") window.location.href = "coach-dashboard.html";
+            else if (role === "coach") window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "coach-dashboard.html";
             else window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "dashboard_user.html";
           }
         }

@@ -67,7 +67,7 @@ function coachContextParams() {
 }
 function templateOwnerCoachId() {
   if (_ctxAsAdmin && _ctxCoachId) return _ctxCoachId;
-  return String(firebase.auth().currentUser?.uid || "").trim();
+  return PACCoachScopes.resolvedOwner(String(firebase.auth().currentUser?.uid || "").trim());
 }
 function coachTemplateDocId(weekId) {
   const ownerCoachId = templateOwnerCoachId();
@@ -515,6 +515,10 @@ function bindCoachButtons() {
   const btnSave = document.getElementById("btn-save-draft");
   const btnPub = document.getElementById("btn-publish");
   const btnApplyAll = document.getElementById("btn-apply-all");
+  if (btnPub && !window.isAdmin && templateOwnerCoachId() !== firebase.auth().currentUser?.uid) {
+    btnPub.disabled = true;
+    btnPub.title = PACTeamStaff.t('ownerOnly');
+  }
 
 
   if (btnStd) btnStd.onclick = async () => {

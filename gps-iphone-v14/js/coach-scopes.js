@@ -112,7 +112,7 @@
   function t(key) { return words[key]?.[languages.indexOf(language())] || words[key]?.[0] || key; }
   function scope() { return new URLSearchParams(root.location.search).get('scope') || ''; }
   function docId(coach, week, id=scope()) { return id ? `${coach}_scope_${encodeURIComponent(id)}_${week}` : `${coach}_${week}`; }
-  function storageKey(coach, week, key) { return `pacCoach:${coach}:${scope()||'default'}:${week}:${key}`; }
+  function storageKey(coach, week, key) { const actor=root.firebase?.auth().currentUser?.uid;return `pacCoach:${coach}${actor&&actor!==coach?':actor:'+actor:''}:${scope()||'default'}:${week}:${key}`; }
   function db() { return root.firebase.firestore(); }
   function owner() { const p=new URLSearchParams(root.location.search); return p.get('asAdmin')==='1'&&p.get('coachId') ? p.get('coachId') : root.firebase.auth().currentUser?.uid; }
   function meta() { return {scopeId:scope()}; }
@@ -121,7 +121,9 @@
   root.document?.addEventListener('keydown',event=>{if(event.key==='Escape'){const open=document.querySelector('.coach-invite[open]');if(open){open.open=false;open.querySelector('summary')?.focus();}}});
   function el(tag,text,parent) { const e=document.createElement(tag);if(text)e.textContent=text;if(parent)parent.append(e);return e; }
   function button(text,parent,fn) { const b=el('button',text,parent);b.type='button';b.className='ud-btn';b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){console.error(e);alert(t('error'));}finally{b.disabled=false;}};return b; }
-  async function scopes(coach) { const s=await db().collection('coach_scopes').where('ownerCoachId','==',coach).get();return s.docs.map(d=>({id:d.id,...d.data()})); }
+  let plannerOwner = '';
+  function resolvedOwner(fallback) { return plannerOwner || fallback; }
+  async function scopes(coach) { const s=await db().collection('coach_scopes').where('ownerCoachId','==',coach).get();const own=s.docs.map(d=>({id:d.id,...d.data()}));const shared=root.PACTeamStaff&&coach===root.firebase.auth().currentUser?.uid?await root.PACTeamStaff.scopes(coach):[];return [...new Map([...own,...shared].map(g=>[g.id,g])).values()]; }
   async function clients(coach) { const s=await db().collection('users').where('coachId','==',coach).get();return s.docs.filter(d=>d.data().role!=='coach').map(d=>({id:d.id,...d.data()})); }
   function label(s) {return `${t(s.kind)}: ${s.name}`;}
   async function memberIds(id) { return (await db().collection('coach_scopes').doc(id).collection('members').get()).docs.map(d=>d.id); }
@@ -168,6 +170,7 @@
     }return {assigned,preserved};
   }
   async function publish(coach,week,payload) {
+    if(coach!==root.firebase.auth().currentUser.uid && new URLSearchParams(root.location.search).get('asAdmin')!=='1'){alert(root.PACTeamStaff.t('ownerOnly'));return false;}
     const rows=await selectRecipients(coach);if(!rows)return false;
     const ref=db().collection('week_templates_published').doc(docId(coach,week));
     await ref.set({...payload,ownerCoachId:coach,...meta(),recipientIds:rows.map(r=>r.id),publishedBy:root.firebase.auth().currentUser.uid,publishedAt:root.firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
@@ -175,15 +178,18 @@
     alert(`${t('protected')} ${result.assigned} / ${result.preserved}`);return true;
   }
   async function mountPlanner(coach,beforeChange) {
+    coach=owner()||coach;
     const list=await scopes(coach);if(scope()&&!list.some(s=>s.id===scope()))throw Error('SCOPE_ACCESS');
+    plannerOwner=list.find(g=>g.id===scope())?.ownerCoachId || coach;
     const host=el('section',null);host.className='ud-card';const l=el('label',t('title')+' ',host),s=el('select',null,l);
     option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();document.querySelector('main').prepend(host);
+    if(plannerOwner!==root.firebase.auth().currentUser?.uid)el('p',root.PACTeamStaff.t('hint'),host);
     s.onchange=async()=>{s.disabled=true;try{if(beforeChange)await beforeChange();const u=new URL(root.location.href);s.value?u.searchParams.set('scope',s.value):u.searchParams.delete('scope');root.location.href=u.toString();}catch(e){s.disabled=false;s.value=scope();alert(t('error'));}};
     document.querySelectorAll('a[href*="coach-week-editor.html"],a[href*="coach-date-plan.html"]').forEach(a=>{const u=new URL(a.href);if(scope())u.searchParams.set('scope',scope());for(const k of ['asAdmin','coachId']){const v=new URLSearchParams(root.location.search).get(k);if(v)u.searchParams.set(k,v);}a.href=u.toString();});
   }
   // Stay below the server-enforced seven-day cap despite small client clock skew.
-  async function invitation(coach,id) {
-    const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000-5*60*1000)});
+  async function invitation(coach,id,type) {
+    const ref=db().collection('coach_scope_invites').doc();await ref.set({ownerCoachId:coach,scopeId:id,...(type==='staff'?{type}:{}),expiresAt:root.firebase.firestore.Timestamp.fromMillis(Date.now()+7*86400000-5*60*1000)});
     // Invitations must be reachable by athletes even when created on localhost.
     return new URL(`coach-join.html?invite=${encodeURIComponent(ref.id)}&lang=${encodeURIComponent(language())}`,'https://kingart888.github.io/ProAthleteCare-1/gps-iphone-v14/pages/').toString();
   }
@@ -207,7 +213,7 @@
       const form=el('form',null,host);form.className='scope-create';
       const name=el('input',null,form);name.placeholder=t('example');name.maxLength=100;name.required=true;name.setAttribute('aria-label',t('name'));
       const kind=el('select',null,form);kind.setAttribute('aria-label',t('team')+' / '+t('group'));option(kind,'group',t('group'));option(kind,'team',t('team'));
-      const parent=el('select',null,form);parent.setAttribute('aria-label',t('team'));option(parent,'',t('noScope'));list.filter(s=>s.kind==='team').forEach(s=>option(parent,s.id,label(s)));
+      const parent=el('select',null,form);parent.setAttribute('aria-label',t('team'));option(parent,'',t('noScope'));list.filter(s=>s.kind==='team'&&s.ownerCoachId===coach).forEach(s=>option(parent,s.id,label(s)));
       parent.hidden=true;kind.onchange=()=>{parent.hidden=kind.value!=='group';};
       const selectedScope=list.find(s=>s.id===selected);
       parent.value=selectedScope?.kind==='team'?selectedScope.id:(selectedScope?.teamId||'');
@@ -223,6 +229,9 @@
       const invite=button(t('copy'),actions,async()=>{const id=choose.value;if(!id)return;const link=await invitation(coach,id);if(choose.value!==id)return;output.hidden=false;linkInput.value=link;try{await root.navigator.clipboard.writeText(link);status.textContent=t('copied');}catch(e){linkInput.focus();linkInput.select();status.textContent=t('copy');}});
       const members=el('div',null,host);members.className='scope-members';
       choose.onchange=async()=>{members.replaceChildren();output.hidden=true;actions.hidden=!choose.value;if(!choose.value)return;const id=choose.value;const chosen=list.find(s=>s.id===id);
+        const owned=chosen.ownerCoachId===coach;
+        plan.href=`coach-week-editor.html?scope=${encodeURIComponent(id)}`;invite.hidden=!owned;
+        if(!owned){el('p',root.PACTeamStaff.t('hint'),members);if(chosen.kind==='team'){for(const child of list.filter(s=>s.teamId===id))button(child.name,members,()=>render(child.id));}else if(chosen.teamId){const team=list.find(s=>s.id===chosen.teamId);if(team)button(label(team),members,()=>render(team.id));}return;}
         if(chosen?.kind==='team'){
           el('h3',t('subgroups'),members);
           for(const child of list.filter(s=>s.teamId===id))button(child.name,members,()=>render(child.id));
@@ -232,6 +241,7 @@
             await db().collection('coach_scopes').doc(groupId).update({teamId:id});await render(id);
           });}
           parent.value=id;
+          if(root.PACTeamStaff)await root.PACTeamStaff.mount(members,chosen,()=>render(id));
         }else if(chosen?.teamId){const team=list.find(s=>s.id===chosen.teamId);if(team)button(label(team),members,()=>render(team.id));parent.value=chosen.teamId;}
         plan.href=`coach-week-editor.html?scope=${encodeURIComponent(id)}`;invite.disabled=true;let ids;try{ids=new Set(await memberIds(id));}catch(e){el('p',t('unavailable'),members).setAttribute('role','alert');return;}finally{invite.disabled=false;}if(choose.value!==id)return;
         el('h3',t('members'),members);if(!rows.length)el('p',t('empty'),members);
@@ -261,10 +271,11 @@
       try{
         const profile=await db().collection('users').doc(user.uid).get();if(current!==generation)return;
         const data=profile.exists?profile.data():{};
-        if(data.role&&data.role!=='athlete'){status.textContent=t('wrongAccount');button(t('switchAccount'),host,async()=>{await root.firebase.auth().signOut();root.location.href=context.url('regist.html');});return;}
-        if(!user.emailVerified||!data.setupComplete){status.textContent=t('joinIntro');link(t('finishProfile'),context.url('regist.html'));return;}
         const token=context.token(),inv=await db().collection('coach_scope_invites').doc(token).get();if(current!==generation)return;
         if(!inv.exists){status.textContent=t('expired');return;}const d=inv.data();
+        if(d.type==='staff'){await root.PACTeamStaff.join(host,user,data,d,token,()=>render(root.firebase.auth().currentUser));return;}
+        if(data.role&&data.role!=='athlete'){status.textContent=t('wrongAccount');button(t('switchAccount'),host,async()=>{await root.firebase.auth().signOut();root.location.href=context.url('regist.html');});return;}
+        if(!user.emailVerified||!data.setupComplete){status.textContent=t('joinIntro');link(t('finishProfile'),context.url('regist.html'));return;}
         if(d.scopeId){const membership=await db().collection('coach_scopes').doc(d.scopeId).collection('members').doc(user.uid).get();if(current!==generation)return;
           if(membership.exists&&data.coachId===d.ownerCoachId){status.textContent=t('joined');context.clear();link(t('myPlan'),context.url('weekly-individual.html'));return;}}
         const pending=await db().collection('coach_join_requests').doc(user.uid).get();if(current!==generation)return;
@@ -278,6 +289,6 @@
     root.firebase.auth().onAuthStateChanged(render);
   }
 
-  const api={t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
+  const api={resolvedOwner,t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
   root.PACCoachScopes=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

@@ -4,7 +4,7 @@
     const qs = new URLSearchParams(window.location.search || "");
     const delegated = String(qs.get("coachId") || "").trim();
     if (qs.get("asAdmin") === "1" && delegated) return delegated;
-    return String(firebase.auth().currentUser?.uid || "").trim();
+    return PACCoachScopes.resolvedOwner(String(firebase.auth().currentUser?.uid || "").trim());
   }
   function plannerTemplateDocId(weekId) {
     const coachId = plannerCoachId();
@@ -413,6 +413,11 @@
       <button class="ud-btn ud-btn--ghost" id="btn-move-selected-week" type="button">${ui("moveCurrent")}</button>
       <button class="ud-btn ud-btn--ghost" id="btn-edit-selected-week" type="button">${ui("edit")}</button>
     `;
+    const publishButton = document.getElementById("btn-publish-selected-week");
+    if (publishButton && plannerCoachId() !== firebase.auth().currentUser?.uid && new URLSearchParams(location.search).get('asAdmin') !== '1') {
+      publishButton.disabled = true;
+      publishButton.title = PACTeamStaff.t('ownerOnly');
+    }
     document.getElementById("btn-publish-selected-week")?.addEventListener("click", async () => {
       try {
         if (!await publishSelectedWeek(selectedWeekId, data)) return;

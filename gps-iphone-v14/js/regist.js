@@ -136,6 +136,8 @@ function getActionContinueUrl() {
   url.search = ''; url.hash = '';
   url.searchParams.set('from', 'email-action');
   url.searchParams.set('lang', resolveAuthEmailLang());
+  const invite = window.PACInviteContext?.token();
+  if (invite) url.searchParams.set('invite', invite);
   return url.toString();
 }
 
@@ -192,18 +194,8 @@ async function sendVerificationEmailSmart(user, source = "unknown") {
     await user.sendEmailVerification(actionCodeSettings);
     console.info("[VERIFY] send success", { source });
   } catch (err) {
-    if (!shouldFallbackToDefaultActionSettings(err)) {
-      console.error("[VERIFY] send failed:", err?.code, err?.message, err);
-      throw err;
-    }
-    console.warn("[VERIFY] action settings rejected; retrying with Firebase defaults:", err?.code);
-    try {
-      await user.sendEmailVerification();
-      console.info("[VERIFY] send success", { source, usedDefaultActionSettings: true });
-    } catch (fallbackErr) {
-      console.error("[VERIFY] send failed:", fallbackErr?.code, fallbackErr?.message, fallbackErr);
-      throw fallbackErr;
-    }
+    console.error("[VERIFY] send failed:", err?.code);
+    throw err;
   }
 }
 
@@ -215,7 +207,7 @@ async function sendPasswordResetSmart(email) {
     await auth.sendPasswordResetEmail(email, actionCodeSettings);
   } catch (err) {
     if (!shouldFallbackToDefaultActionSettings(err)) throw err;
-    await auth.sendPasswordResetEmail(email);
+    throw err; // Preserve the intended return destination; do not silently fall back.
   }
 }
 
@@ -491,11 +483,11 @@ return;
             } else if (role === 'coach') {
                 window.location.href = "coach-dashboard.html";
             } else {
-                window.location.href = "dashboard_user.html";
+                window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "dashboard_user.html";
             }
         } catch (e) {
             console.warn("redirectByRole failed:", e);
-            window.location.href = "dashboard_user.html";
+            window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "dashboard_user.html";
         }
     }
 
@@ -829,16 +821,17 @@ return;
               },
               onboardingDashboard: { readinessPct, bmi },
               uid: user.uid,
-              setupComplete: true,
-              role: 'athlete',
-              clubId: null,
-              coachId: null
+              setupComplete: true
             }, { merge: true });
 
-            window.location.href = 'wellness.html?onboarding=done&baseline=1';
+            window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url('wellness.html?onboarding=done&baseline=1') : 'wellness.html?onboarding=done&baseline=1';
           } catch (err) { alert(err.message); }
         };
     }
+    auth.onAuthStateChanged(async user => {
+      if (!user || !window.PACInviteContext?.token()) return;
+      try { await checkUser(user, false); } catch (e) { console.error('Invitation sign-in check failed', e); }
+    });
 });
 
 // Глобальна перевірка авторизації (поза DOMContentLoaded для швидкості)
@@ -872,7 +865,7 @@ return;
             const isAdminEmail = String(user.email || '').toLowerCase() === "kulyk015@gmail.com";
             if (isAdminEmail || role === "admin") window.location.href = "../admin.html";
             else if (role === "coach") window.location.href = "coach-dashboard.html";
-            else window.location.href = "dashboard_user.html";
+            else window.location.href = window.PACInviteContext?.token() ? window.PACInviteContext.url("coach-join.html") : "dashboard_user.html";
           }
         }
       } else if (!user && !isRegistRoute(window.location.pathname)) {

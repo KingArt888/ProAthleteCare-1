@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_VERSION = "invite-clock-20261206";
+const CACHE_VERSION = "pilot-flow-20261207";
 const STATIC_CACHE = `pac-daily-phone-static-${CACHE_VERSION}`;
 const OFFLINE_URL = "/ProAthleteCare-1/gps-iphone-v14/offline.html";
 

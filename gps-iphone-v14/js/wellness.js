@@ -1948,6 +1948,7 @@ function initCnsResetWidget() {
                     });
                     localStorage.setItem('lastWellnessSubmissionDate', today);
                     alert(tUI("submitSuccess"));
+                    if (window.PACInviteContext?.token() && new URLSearchParams(location.search).get("onboarding") === "done") { location.href = window.PACInviteContext.url("coach-join.html"); return; }
                     await window.syncWellnessFromFirebase(effectiveUid);
                 } catch (err) { alert(tUIFmt("errorWithMessage", { message: err.message })); }
                 finally{wellnessSaving=false;checkDailyRestriction();}

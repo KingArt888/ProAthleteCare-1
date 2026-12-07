@@ -1,0 +1,79 @@
+{
+  "build": "library-20261207-v1",
+  "active": 88,
+  "updated": [
+    "library:wide-grip-lat-pulldown",
+    "library:close-grip-lat-pulldown",
+    "library:reverse-grip-lat-pulldown",
+    "library:seated-cable-row",
+    "library:wide-grip-seated-cable-row",
+    "library:chest-supported-machine-row",
+    "library:rope-triceps-pushdown"
+  ],
+  "unchanged": [
+    "library:cable-triceps-pushdown-straight-bar",
+    "library:overhead-cable-triceps-extension-rope"
+  ],
+  "files": [
+    {
+      "file": "js/exercise-library-content.js",
+      "sha256": "aa3d6e0b8716506397fb521ca8eb374b964c37bf27732b78bc8a5a66ee82e6eb"
+    },
+    {
+      "file": "assets/videos/library/wide-grip-lat-pulldown.mp4",
+      "sha256": "28f1c3101b4bc47307a74aaaf642e4df0093071432f0703a4573d116060aafea"
+    },
+    {
+      "file": "assets/videos/library/wide-grip-lat-pulldown.jpg",
+      "sha256": "b789062be69908fa527454f3046e86666b0be73b66e8c74b814b931f3ada9c9c"
+    },
+    {
+      "file": "assets/videos/library/close-grip-lat-pulldown.mp4",
+      "sha256": "f51b4caafe72903a03dd7e57327e2ab12a7c0130c2092b897b7ea14a7a086a31"
+    },
+    {
+      "file": "assets/videos/library/close-grip-lat-pulldown.jpg",
+      "sha256": "dc34804c59d6286d0d1a68d64a16cd16c664f94c8795268faab8ffd18bfb8e43"
+    },
+    {
+      "file": "assets/videos/library/reverse-grip-lat-pulldown.mp4",
+      "sha256": "909091a0aa584adf4868052b76ea4ec08ca8b69a0314c8f70861497aca1c2cf7"
+    },
+    {
+      "file": "assets/videos/library/reverse-grip-lat-pulldown.jpg",
+      "sha256": "a2b65749bdb3fc3824cbc04b9f8eb14bb69eaf9ecc825fcb1ca267e7cf355388"
+    },
+    {
+      "file": "assets/videos/library/seated-cable-row.mp4",
+      "sha256": "668d7152e6a2e3495335c68ac17f0b3738fda6c1e7aaa9aa66124af7cc42168f"
+    },
+    {
+      "file": "assets/videos/library/seated-cable-row.jpg",
+      "sha256": "90a2dc967ac071c588ffa80b6cdbd22c0904705e074fc1ce08f1d9b3f7baf25f"
+    },
+    {
+      "file": "assets/videos/library/wide-grip-seated-cable-row.mp4",
+      "sha256": "e63ac2ee2b514713522aa8476a3e7f5c3178cffc0cfb8942ed8feff0cc6c80d7"
+    },
+    {
+      "file": "assets/videos/library/wide-grip-seated-cable-row.jpg",
+      "sha256": "8692a2995c183a701b2a51c79010e96b9ef4e876f0fb268bbfccddc64f20d2a7"
+    },
+    {
+      "file": "assets/videos/library/chest-supported-machine-row.mp4",
+      "sha256": "f65afa12bac1af53fab8a39cda7662b8a5b2a9f7c57023d865ba1f11f0929136"
+    },
+    {
+      "file": "assets/videos/library/chest-supported-machine-row.jpg",
+      "sha256": "40b16a8e5297866fe9e85241fcd1b430eefed69b68b4e437d31aa421e02d45dc"
+    },
+    {
+      "file": "assets/videos/library/rope-triceps-pushdown.mp4",
+      "sha256": "34c92773e3ae430e53a3a92bf8b6772f80b321fd6049004909d2ae71fe303598"
+    },
+    {
+      "file": "assets/videos/library/rope-triceps-pushdown.jpg",
+      "sha256": "52e66cd88296be99063dac4a5060b924412e047aca6bb3c7e50f2ddca4a60221"
+    }
+  ]
+}

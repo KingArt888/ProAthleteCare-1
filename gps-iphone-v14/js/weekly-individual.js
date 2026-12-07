@@ -1,4 +1,4 @@
-﻿// weekly-individual.js — ProAtletCare (FULL INTEGRATED VERSION)
+// weekly-individual.js — ProAtletCare (FULL INTEGRATED VERSION)
 
 const CANON_STATUSES = ["MD-4","MD-3","MD-2","MD-1","MD","MD+1","MD+2","TRAIN","LIGHT","REHAB","REST"];
 
@@ -3705,15 +3705,10 @@ async function safePlanWriteOnly() {
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
-  try {
-    await ref.update(writePayload);
-  } catch (e) {
-    if (String(e?.code || "").includes("not-found")) {
-      await ref.set(writePayload, { merge: true });
-    } else {
-      throw e;
-    }
-  }
+  // A new client week may not exist yet. update() can be denied by rules before
+  // returning not-found. Upsert only these fields, replacing the entire planData
+  // map so removed exercises stay removed while progress/microcycle are retained.
+  await ref.set(writePayload, { mergeFields: Object.keys(writePayload) });
 
   __PAC_LAST_PLAN_JSON__ = planJson;
   window.__PAC_LAST_PLAN_JSON__ = planJson;

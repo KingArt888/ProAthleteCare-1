@@ -1,6 +1,6 @@
 {
-  "build": "library-20261207-v1",
-  "active": 88,
+  "build": "library-20261207-v2",
+  "active": 89,
   "updated": [
     "library:wide-grip-lat-pulldown",
     "library:close-grip-lat-pulldown",
@@ -8,16 +8,16 @@
     "library:seated-cable-row",
     "library:wide-grip-seated-cable-row",
     "library:chest-supported-machine-row",
-    "library:rope-triceps-pushdown"
+    "library:rope-triceps-pushdown",
+    "library:overhead-cable-triceps-extension-rope"
   ],
   "unchanged": [
-    "library:cable-triceps-pushdown-straight-bar",
-    "library:overhead-cable-triceps-extension-rope"
+    "library:cable-triceps-pushdown-straight-bar"
   ],
   "files": [
     {
       "file": "js/exercise-library-content.js",
-      "sha256": "aa3d6e0b8716506397fb521ca8eb374b964c37bf27732b78bc8a5a66ee82e6eb"
+      "sha256": "dda25baddbf559bb3078624833e6d9bcd8e6f79ab373bbe3bcc7976d8f34f95e"
     },
     {
       "file": "assets/videos/library/wide-grip-lat-pulldown.mp4",
@@ -74,6 +74,14 @@
     {
       "file": "assets/videos/library/rope-triceps-pushdown.jpg",
       "sha256": "52e66cd88296be99063dac4a5060b924412e047aca6bb3c7e50f2ddca4a60221"
+    },
+    {
+      "file": "assets/videos/library/overhead-cable-triceps-extension-rope.mp4",
+      "sha256": "227e7000c0a9a4006364eca6e674f0cd75f511bde8eaf260e86bac7e1a413705"
+    },
+    {
+      "file": "assets/videos/library/overhead-cable-triceps-extension-rope.jpg",
+      "sha256": "a3088ff694bf3ccdaac8f11a89caf047f7f148391f0476b2688864a267a52101"
     }
   ]
 }

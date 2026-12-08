@@ -1860,6 +1860,26 @@ function weeklyDateByIndex(weekId, idx) {
   return isoLocal(d);
 }
 
+async function renderIncomingTraining(){
+  const api=window.PACTrainingTools;if(!api||!currentUserId)return;
+  let host=document.getElementById('incoming-training');if(!host){host=document.createElement('section');host.id='incoming-training';document.getElementById('weekly-athlete-context')?.after(host);}host.replaceChildren();
+  try{const rows=await api.weeks(currentUserId);for(let i=0;i<7;i++)for(const item of api.appointments(rows,api.date(currentWeekId,i)).filter(x=>x.original!==x.scheduled)){
+    const p=document.createElement('p'),a=document.createElement('a');a.textContent=`${item.scheduled} · ${api.t('open')} (${item.original})`;a.href=api.dailyLink(item.week,item.day);p.append(a);host.append(p);
+  }}catch(e){const note=document.createElement('p');note.textContent=api.t('failed');note.setAttribute('role','alert');host.append(note);}
+}
+
+function renderPersonalWeekDates(){
+  const api=window.PACTrainingTools;if(!api||!currentWeekId)return;
+  let host=document.getElementById('personal-week-navigation');
+  if(!host){host=document.createElement('nav');host.id='personal-week-navigation';host.className='pac-week-navigation';document.getElementById('weekly-athlete-context')?.after(host);}
+  host.replaceChildren();
+  const go=async value=>{try{if(window.canCoachEdit||window.isAdmin)await safePlanWriteOnly();const url=new URL(location.href);url.searchParams.set('weekId',api.monday(value));location.href=url.toString();}catch(e){weeklySaveStatus('error',()=>go(value));}};
+  for(const [key,value]of [['prev',api.date(currentWeekId,-7)],['today',api.iso(new Date())],['next',api.date(currentWeekId,7)]]){const b=document.createElement('button');b.type='button';b.textContent=api.t(key);b.onclick=()=>go(value);host.append(b);}
+  const picker=document.createElement('input');picker.type='date';picker.value=currentWeekId;picker.setAttribute('aria-label',wt('planTitle'));picker.onchange=()=>{if(picker.value)go(picker.value);};host.append(picker);
+  const label=document.createElement('strong');label.textContent=`${weeklyDateLabel(currentWeekId)} – ${weeklyDateLabel(api.date(currentWeekId,6))} · ${currentWeekId.slice(0,4)}`;host.append(label);
+  for(let i=0;i<7;i++){const th=document.getElementById('weekly-day-'+i);if(!th)continue;th.querySelector('time')?.remove();const time=document.createElement('time');time.className='pac-day-date';time.dateTime=api.date(currentWeekId,i);time.textContent=weeklyDateLabel(time.dateTime);th.append(time);}
+}
+
 function weeklyDateLabel(dateId) {
   const d = parseIsoLocal(dateId);
   if (!d) return dateId || "—";
@@ -2761,6 +2781,7 @@ if (document.readyState === 'loading') {
 await renderWeeklyAthleteContextLine(currentUserId).catch(() => null);
 
 if(await loadFromFirebase(currentUserId)===false)return;
+await renderIncomingTraining();
 await loadWeeklyNutritionForUser(currentUserId);
 await renderWeeklyVolumeSummary(currentUserId).catch(() => null);
 await renderWeeklyNutritionSummary().catch(() => null);
@@ -3397,6 +3418,7 @@ function compactWeeklyExercise(ex) {
     "id",
     "legacyProgressKey",
     "executionMode",
+    "activityType",
     "strengthTestEligible",
     "trainingPercent1RM",
     "stage",
@@ -3797,6 +3819,7 @@ window.__PAC_FORCE_SAVE__ = async function() {
 
 
 function updateCycleColors() {
+  renderPersonalWeekDates();
   if(window.pacPlanReadBlocked)return;
   const activitySelects = (__PAC_ACTIVITY_SELECTS__ || document.querySelectorAll('.activity-type-select'));
   const dayCells = document.querySelectorAll('#md-colors-row .cycle-day');
@@ -3892,7 +3915,7 @@ const finalStatus =
       titleEl.innerHTML =
         `<span class="md-status-label ${style.colorClass}">
           ${statusDisplayName(finalStatus)}
-        </span> (${dayNamesShort[idx]})`;
+        </span> (${dayNamesShort[idx]}) <time class="pac-day-date" datetime="${weeklyDateByIndex(currentWeekId,idx)}">${weeklyDateLabel(weeklyDateByIndex(currentWeekId,idx))}</time>`;
     }
   }
 
@@ -4019,10 +4042,16 @@ const existed = Boolean(getPlanVariant(data, finalStatus, occ));
 
   html += `</div>${renderWeeklyNutritionForDay(dayIndex, finalStatus)}`;
   container.innerHTML = html;
+  if(exs.length&&currentUserId&&__PAC_WEEK_PLAN_CACHE__){
+    window.PACTrainingTools?.moveButton(container,currentUserId,currentWeekId,dayIndex,__PAC_WEEK_PLAN_CACHE__.trainingDates?.['day'+dayIndex],async()=>{
+      await loadFromFirebase(currentUserId);await renderIncomingTraining();updateCycleColors();
+    });
+  }
 }
 
 function weeklyExerciseDose(ex){
   const task=window.PACExerciseTask.resolve(ex),p=task.planned,uk=weeklyLang()==='uk',parts=[];
+  if(task.mode==='running'&&p.totalDistanceM!=null)parts.push(`${p.totalDistanceM/1000} km`);
   if(p.sets>0&&(p.reps>0||p.workSec>0))parts.push(`${p.sets} × ${p.reps>0?`${p.reps} ${uk?'повт.':'reps'}`:`${p.workIsEstimate?'≈ ':''}${p.workSec} ${uk?'с':'s'}`}`);
   if(p.loadKg!=null)parts.push(p.loadKg===0?(uk?'Вага тіла':'Bodyweight'):`${p.loadKg} ${uk?'кг':'kg'}`);
   if(p.restSec!=null)parts.push(`${uk?'Відпочинок':'Rest'} ${p.restSec} ${uk?'с':'s'}`);
@@ -4092,6 +4121,7 @@ window.currentAddVariantIndex = getStatusOccurrenceIndex(dayIndex, weekStatuses,
 
   list.innerHTML = '';
   const LIB = getLib();
+
   const stageData = LIB?.[stage];
 
 
@@ -4101,7 +4131,7 @@ window.currentAddVariantIndex = getStatusOccurrenceIndex(dayIndex, weekStatuses,
 
       const catHeader = document.createElement('div');
       catHeader.className = "modal-category-header";
-      catHeader.textContent = categoryName;
+      catHeader.textContent = categoryName === "Cardio" ? window.PACTrainingTools?.t("category") || categoryName : categoryName;
       list.appendChild(catHeader);
 
       const exercises = Array.isArray(category?.exercises) ? category.exercises : [];
@@ -4132,6 +4162,7 @@ window.currentAddVariantIndex = getStatusOccurrenceIndex(dayIndex, weekStatuses,
           meta.appendChild(zonesSpan);
         }
 
+        if(ex.cardioTemplate){item.appendChild(meta);window.PACTrainingTools?.cardioButton(item,stage,LIB,(...args)=>addExerciseToStatus(...args),ex.activityType);list.appendChild(item);return;}
         const btn = document.createElement('button');
         btn.type = "button";
         btn.className = "gold-button modal-exercise-add-btn";

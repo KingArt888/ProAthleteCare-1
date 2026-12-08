@@ -328,5 +328,10 @@
   Object.entries(lib||{}).forEach(([stage,cats])=>Object.entries(cats).forEach(([category,c])=>{
     const seen=new Set();c.exercises=(c.exercises||[]).filter(e=>{const id=normalize(e.videoKey)||normalize(e.name);if(seen.has(id))return false;seen.add(id);if(!isAvailable(e)){archivedExercises.push({...e,stage,category});return false;}return true;});
   }));
+  lib['Main Training'].Cardio={exercises:[
+    ['running','Running','Біг','Laufen','Бег','Carrera','Corrida'],
+    ['cycling','Cycling','Велосипед','Radfahren','Велосипед','Ciclismo','Ciclismo'],
+    ['walking','Walking','Ходьба','Gehen','Ходьба','Caminata','Caminhada']
+  ].map(([activityType,...names])=>({name:names[0],name_i18n:Object.fromEntries(['en','uk','de','ru','es','pt'].map((l,i)=>[l,names[i]])),videoKey:'cardio:'+activityType,activityType,cardioTemplate:true,executionMode:'running',stage:'Main Training',category:'Cardio',demoUnavailable:true,mediaStatus:'not-required',primaryMuscles:[],secondaryMuscles:[],primaryZones:[],secondaryZones:[],equipment:[],technique_i18n:null,contentVersion:'cardio-v1'}))};
   window.PACExerciseContent=Object.freeze({version,resolve,lookup,records,labelMuscles,executionSource,isAvailable,archivedExercises});
 })();

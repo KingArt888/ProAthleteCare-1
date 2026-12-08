@@ -201,6 +201,13 @@
     const host=el('section',null);host.className='ud-card coach-planning-scope';const l=el('label',t('title')+' ',host),s=el('select',null,l);
     option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();const actions=document.getElementById('btn-publish')?.parentElement;if(actions)actions.append(host);else{const history=document.getElementById('week-history-mini');if(history)history.after(host);else document.querySelector('main').append(host);}
     if(plannerOwner!==root.firebase.auth().currentUser?.uid)el('p',root.PACTeamStaff.t('hint'),host);
+    if(scope()){
+      const summary=el('details',null,host),heading=el('summary',t('members'),summary);
+      try{const ids=new Set(await memberIds(scope()));heading.textContent=`${t('members')} (${ids.size})`;
+        const rows=await clients(plannerOwner);for(const row of rows.filter(r=>ids.has(r.id)))el('p',row.displayName||[row.firstName,row.lastName].filter(Boolean).join(' ')||row.email||row.id,summary);
+        if(!ids.size)el('p',t('empty'),summary);summary.open=true;
+      }catch(e){el('p',t('unavailable'),summary).setAttribute('role','alert');}
+    }
     s.onchange=async()=>{s.disabled=true;try{if(beforeChange)await beforeChange();const u=new URL(root.location.href);s.value?u.searchParams.set('scope',s.value):u.searchParams.delete('scope');root.location.href=u.toString();}catch(e){s.disabled=false;s.value=scope();alert(t('error'));}};
     document.querySelectorAll('a[href*="coach-week-editor.html"],a[href*="coach-date-plan.html"]').forEach(a=>{const u=new URL(a.href);if(scope())u.searchParams.set('scope',scope());for(const k of ['asAdmin','coachId']){const v=new URLSearchParams(root.location.search).get(k);if(v)u.searchParams.set(k,v);}a.href=u.toString();});
   }

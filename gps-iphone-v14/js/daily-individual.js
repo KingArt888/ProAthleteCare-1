@@ -3726,11 +3726,11 @@ function enforcePlayerCap() {
     // YouTube API is requested only when opening a YouTube demonstration.
 
     function getFullDateString() {
-        const d = new Date();
+        const d = window.__pacScheduledDate ? new Date(window.__pacScheduledDate+'T12:00:00') : new Date();
         const localeMap = { uk: "uk-UA", en: "en-US", de: "de-DE", es: "es-ES", ru: "ru-RU", pt: "pt-PT" };
         const locale = localeMap[diLang()] || "en-US";
         const text = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(d);
-        return `${ti("todayPrefix")} ${text}`;
+        return `${window.__pacScheduledDate&&window.__pacScheduledDate!==isoLocalDate(new Date())?'':ti("todayPrefix")} ${text}`;
     }
 
     function isoLocalDate(dt) {
@@ -3828,7 +3828,23 @@ function getPlanVariant(planData, status, variantIndex) {
             const effectiveUserId = String(scope.effectiveUserId || user.uid).trim();
             const athleteLabel = String(scope.targetName || user.displayName || ti('athlete')).trim();
             const firstName = athleteLabel ? athleteLabel.split(' ')[0] : ti('athlete');
-            const weekId = getWeekID();
+            let weekId = getWeekID(), selectedDay=(new Date().getDay()+6)%7;
+            const trainingTools=window.PACTrainingTools,params=new URLSearchParams(location.search);
+            if(trainingTools){
+              let rows;try{rows=await trainingTools.weeks(effectiveUserId);}catch(e){listContainer.textContent=trainingTools.t('failed');return;}
+              const today=trainingTools.iso(new Date());
+              if(/^\d{4}-\d{2}-\d{2}$/.test(params.get('weekId')||'')&&/^[0-6]$/.test(params.get('dayIdx')||'')){
+                weekId=params.get('weekId');selectedDay=Number(params.get('dayIdx'));
+              }else{
+                const candidates=trainingTools.appointments(rows,today);
+                if(candidates.length>1){listContainer.replaceChildren();for(const item of candidates){const p=document.createElement('p'),a=document.createElement('a');a.href=trainingTools.dailyLink(item.week,item.day);a.textContent=trainingTools.t('open')+' · '+item.original;p.append(a);listContainer.append(p);}return;}
+                if(candidates.length===1){weekId=candidates[0].week;selectedDay=candidates[0].day;}
+                else if(rows.some(r=>r.weekId===weekId&&r.trainingDates?.['day'+selectedDay])){listContainer.textContent=trainingTools.t('moved')+': '+rows.find(r=>r.weekId===weekId).trainingDates['day'+selectedDay];return;}
+              }
+              const selected=rows.find(r=>r.weekId===weekId),scheduled=selected?.trainingDates?.['day'+selectedDay]||trainingTools.date(weekId,selectedDay);
+              window.__pacScheduledDate=scheduled;
+              const label=document.getElementById('current-date-display');if(label)label.textContent=scheduled;
+            }
 
             if (welcomeBox) {
                 welcomeBox.innerHTML = `
@@ -3882,7 +3898,7 @@ if (!(doc && doc.exists)) {
   const tplSnap = await firebase.firestore()
     .collection('week_templates_published')
     .doc(templateId)
-    .get();
+    .get().catch(e => { if (String(e?.code || '').includes('permission-denied')) return { exists: false }; throw e; });
 
   if (tplSnap.exists) {
     const tpl = tplSnap.data() || {};
@@ -3919,7 +3935,7 @@ for (let i = 0; i < 7; i++) {
   activityData[`activity_${i}`] = micro[`day${i}`] || 'TRAIN';
 }
 
-const todayIdx = (new Date().getDay() === 0) ? 6 : new Date().getDay() - 1;
+const todayIdx = selectedDay;
 CURRENT_UID = effectiveUserId;
 CURRENT_WEEK_ID = weekId;
 CURRENT_DAY_IDX = todayIdx;

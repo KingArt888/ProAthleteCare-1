@@ -1170,6 +1170,7 @@ function coachDoseText(key) {
 
 function coachDoseSummary(ex) {
   const p = window.PACExerciseTask.resolve(ex).planned;
+  if(window.PACExerciseTask.resolve(ex).mode==='running')return `${p.workSec!=null?p.workSec/60+' min':'—'}${p.totalDistanceM!=null?' · '+p.totalDistanceM/1000+' km':''}`;
   const amount = p.reps != null ? `${p.reps} ${coachDoseText('reps')}` : p.workSec != null ? `${p.workSec} ${coachDoseText('sec')}` : '—';
   return `${p.sets ?? '—'} × ${amount} · kg: ${p.loadKg ?? '—'} · ${coachDoseText('rest')}: ${p.restSec ?? '—'} · %1RM: ${p.trainingPercent1RM ?? '—'}`;
 }
@@ -1357,6 +1358,7 @@ window.openExerciseModal = function (status, stage, dayIndex = 0) {
     if (!modal || !list) return;
 
     list.innerHTML = '';
+
     const stageData = EXERCISE_LIBRARY[stage];
 
     if (stageData) {
@@ -1365,7 +1367,7 @@ window.openExerciseModal = function (status, stage, dayIndex = 0) {
 
             const catHeader = document.createElement('div');
             catHeader.className = "modal-category-header";
-            catHeader.textContent = categoryName;
+            catHeader.textContent = categoryName === "Cardio" ? window.PACTrainingTools?.t("category") || categoryName : categoryName;
             list.appendChild(catHeader);
 
             const exercises = Array.isArray(category?.exercises) ? category.exercises : [];
@@ -1396,7 +1398,8 @@ window.openExerciseModal = function (status, stage, dayIndex = 0) {
                     meta.appendChild(zonesSpan);
                 }
 
-                const btn = document.createElement('button');
+                if(ex.cardioTemplate){item.appendChild(meta);window.PACTrainingTools?.cardioButton(item,stage,EXERCISE_LIBRARY,(...args)=>addExerciseToStatus(...args),ex.activityType);list.appendChild(item);return;}
+        const btn = document.createElement('button');
                 btn.type = "button";
                 btn.className = "gold-button modal-exercise-add-btn";
                 btn.textContent = _weekT('select');

@@ -1,7 +1,7 @@
 /* Shared scope identity and recipient delivery for the existing coach planners. */
 (function (root) {
   'use strict';
-  const words = {
+  const words = {"copyWeek":["Copy week","Копіювати тиждень","Woche kopieren","Копировать неделю","Copiar semana","Copiar semana"],"copyHint":["Select destination weeks. Independent drafts; publish separately.","Виберіть цільові тижні. Окремі чернетки; публікація окремо.","Zielwochen wählen. Unabhängige Entwürfe; separat veröffentlichen.","Выберите недели. Отдельные черновики; публикация отдельно.","Elige semanas. Borradores independientes; publica por separado.","Selecione semanas. Rascunhos independentes; publique separadamente."],"replaceDrafts":["Replace existing drafts (published plans stay unchanged)","Замінити наявні чернетки (опубліковані плани залишаться)","Vorhandene Entwürfe ersetzen (veröffentlichte Pläne bleiben)","Заменить черновики (опубликованные планы сохранятся)","Reemplazar borradores (planes publicados sin cambios)","Substituir rascunhos (planos publicados sem alterações)"],"copyDone":["Drafts created","Чернетки створено","Entwürfe erstellt","Черновики созданы","Borradores creados","Rascunhos criados"],"chooseWeeks":["Select at least one destination week.","Виберіть хоча б один цільовий тиждень.","Mindestens eine Zielwoche auswählen.","Выберите хотя бы одну неделю.","Selecciona al menos una semana.","Selecione pelo menos uma semana."],"occupiedWeeks":["Existing weeks: confirm draft replacement.","Тижні вже заповнені: підтвердьте заміну чернеток.","Wochen bereits belegt: Entwurfsersetzung bestätigen.","Недели заполнены: подтвердите замену черновиков.","Semanas ocupadas: confirma reemplazar borradores.","Semanas ocupadas: confirme substituir rascunhos."],"addDate":["Add date","Додати дату","Datum hinzufügen","Добавить дату","Añadir fecha","Adicionar data"],"updateHint":["Publishing also adds new exercises to plans from this template. Existing exercises, progress and moved dates are preserved.","Публікація також додасть нові вправи до планів із цього шаблону. Наявні вправи, прогрес і перенесення зберігаються.","Veröffentlichen ergänzt neue Übungen aus dieser Vorlage. Bestehende Übungen, Fortschritt und verschobene Termine bleiben erhalten.","Публикация добавит новые упражнения из этого шаблона. Старые упражнения, прогресс и переносы сохраняются.","Publicar añade ejercicios nuevos de esta plantilla. Se conservan ejercicios, progreso y fechas trasladadas.","Publicar adiciona exercícios novos deste modelo. Exercícios, progresso e datas transferidas são preservados."],"deliveryResult":["Assigned / updated / unchanged","Призначено / доповнено / без змін","Zugewiesen / ergänzt / unverändert","Назначено / дополнено / без изменений","Asignados / actualizados / sin cambios","Atribuídos / atualizados / sem alterações"],
     unavailable:['Teams and groups could not be loaded. Check access and deployed Firestore rules.','Не вдалося завантажити команди та групи. Перевірте доступ і розгорнуті правила Firestore.','Teams und Gruppen konnten nicht geladen werden. Zugriff und bereitgestellte Firestore-Regeln prüfen.','Не удалось загрузить команды и группы. Проверьте доступ и опубликованные правила Firestore.','No se pudieron cargar equipos y grupos. Comprueba el acceso y las reglas de Firestore publicadas.','Não foi possível carregar equipes e grupos. Verifique o acesso e as regras do Firestore publicadas.'],
     retry:['Retry','Повторити','Erneut versuchen','Повторить','Reintentar','Tentar novamente'],
     noScope:['Without a team / group','Без команди / групи','Ohne Team / Gruppe','Без команды / группы','Sin equipo / grupo','Sem equipe / grupo'],
@@ -150,6 +150,7 @@
     list.filter(s=>!scope()||s.id===scope()).forEach(s=>option(select,s.id,label(s)));
     if(scope()&&!select.options.length){dialog.remove();throw Error('SCOPE_ACCESS');}
     if(scope())el('p',t('futureMembers'),dialog);
+    el('p',t('updateHint'),dialog);
     const box=el('div',null,dialog);
     rows.forEach(r=>{const l=el('label',null,box);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;l.append(document.createTextNode(memberName(r)));});
     const refresh=()=>{box.hidden=select.value!=='selected';};select.onchange=refresh;refresh();
@@ -160,10 +161,36 @@
         if(!selected.length&&!scope())throw Error('NO_RECIPIENTS');finish(selected);
       });dialog.showModal();});
   }
+  function sourceExerciseKeys(plan){
+    const keys=[];for(const [key,value] of Object.entries(plan||{}))(Array.isArray(value)?value:[value]).forEach((v,i)=>{for(const e of v?.exercises||[])keys.push(JSON.stringify([key,i,e.planItemId||e.stage+":"+(e.name||e.id||e.videoKey||"")]));});return keys;
+  }
+  function appendNewExercises(existing,incoming,known=[]){
+    const result=JSON.parse(JSON.stringify(existing||{}));let added=0;
+    const identity=e=>JSON.stringify([e.stage||'',e.name||e.exerciseId||e.id||e.drillId||e.videoKey||'']);
+    for(const [key,value] of Object.entries(incoming||{})){
+      const variants=Array.isArray(value)?value:[value];
+      variants.forEach((source,index)=>{
+        if(!Array.isArray(source?.exercises))return;
+        let target=Array.isArray(result[key])?result[key][index]:index===0?result[key]:null;
+        if(!target){const slots=Array.isArray(result[key])?result[key]:result[key]?[result[key]]:[];while(slots.length<=index)slots.push({exercises:[]});target=slots[index];result[key]=slots;if(source.trainingFormat)target.trainingFormat=source.trainingFormat;}
+        target.exercises||=[];
+        const used=new Set();
+        for(const ex of source.exercises){
+          let found=target.exercises.findIndex((old,i)=>!used.has(i)&&ex.planItemId&&old.planItemId===ex.planItemId);
+          if(found<0)found=target.exercises.findIndex((old,i)=>!used.has(i)&&identity(old)===identity(ex));
+          if(found>=0){used.add(found);continue;}
+          const sourceKey=JSON.stringify([key,index,ex.planItemId||ex.stage+':'+(ex.name||ex.id||ex.videoKey||'')]);
+          if(known.includes(sourceKey))continue; // Respect an athlete's previously removed item.
+          target.exercises.push(JSON.parse(JSON.stringify(ex)));used.add(target.exercises.length-1);added++;
+        }
+      });
+    }
+    return {planData:result,added};
+  }
   // Never replace an existing prescription: it may contain overrides or completed exercise IDs.
   // Transactions make retries and overlapping group publications idempotent.
-  async function deliver(coach,week,payload,rows,id=scope(),database=db(),stamp=()=>root.firebase.firestore.FieldValue.serverTimestamp()) {
-    let assigned=0,preserved=0;
+  async function deliver(coach,week,payload,rows,id=scope(),database=db(),stamp=()=>root.firebase.firestore.FieldValue.serverTimestamp(),previousPayload=null) {
+    let assigned=0,preserved=0,updated=0;
     for(const row of new Map(rows.map(r=>[r.id,r])).values()) {
       const result=await database.runTransaction(async tx=>{
         const user=await tx.get(database.collection('users').doc(row.id));
@@ -175,15 +202,20 @@
         const hasSchedule=Object.keys(data.microcycle||{}).length>0;
         const schedule=Object.keys(preview).length?{microcycle:preview}:{};
         if(data.planData&&Object.keys(data.planData).length){
-          // Repair only the missing schedule of this exact assignment; retain exercises and progress.
-          if(!hasSchedule&&data.sourceTemplateId===docId(coach,week,id)&&Object.keys(schedule).length)
-            tx.set(ref,{...schedule,updatedAt:stamp()},{merge:true});
-          return false;
+          if(data.sourceTemplateId!==docId(coach,week,id)||data.sourceScopeId!==id)return false;
+          // A changed activity layout needs individual review; never move existing prescriptions.
+          const sameDays=!hasSchedule||!Object.keys(preview).length||Array.from({length:7},(_,i)=>'day'+i).every(k=>(data.microcycle[k]||'TRAIN')===(preview[k]||'TRAIN'));
+          const previousBlock=previousPayload?.[mode]||previousPayload;
+          const known=data.sourceExerciseKeys||sourceExerciseKeys(previousBlock?.planData||data.planData);
+          const merged=sameDays?appendNewExercises(data.planData,block.planData,known):{added:0};
+          const patch={...(!hasSchedule?schedule:{}),...(merged.added?{planData:merged.planData}:{}),...(sameDays?{sourceExerciseKeys:[...new Set([...known,...sourceExerciseKeys(block.planData)])]}:{}),updatedAt:stamp()};
+          if(sameDays||(!hasSchedule&&Object.keys(schedule).length))tx.update(ref,patch);
+          return merged.added?'updated':false;
         }
-        tx.set(ref,{userId:row.id,weekId:week,sourceTemplateWeekId:week,sourceTemplateMode:mode,sourceTemplateId:docId(coach,week,id),sourceScopeId:id,ownerCoachId:coach,...(!hasSchedule?schedule:{}),planData:block.planData||{},lastCoachEditAt:stamp(),updatedAt:stamp()},{merge:true});
+        tx.set(ref,{userId:row.id,weekId:week,sourceTemplateWeekId:week,sourceTemplateMode:mode,sourceTemplateId:docId(coach,week,id),sourceScopeId:id,ownerCoachId:coach,...(!hasSchedule?schedule:{}),planData:block.planData||{},sourceExerciseKeys:sourceExerciseKeys(block.planData),lastCoachEditAt:stamp(),updatedAt:stamp()},{merge:true});
         return true;
-      });if(result)assigned++;else preserved++;
-    }return {assigned,preserved};
+      });if(result==='updated')updated++;else if(result)assigned++;else preserved++;
+    }return {assigned,updated,preserved};
   }
   async function deliverPublishedToMembers(coach, ids, scopeIds) {
     if(!ids.length||!scopeIds.some(Boolean))return;
@@ -204,9 +236,10 @@
     if(coach!==root.firebase.auth().currentUser.uid && new URLSearchParams(root.location.search).get('asAdmin')!=='1'){alert(root.PACTeamStaff.t('ownerOnly'));return false;}
     const rows=await selectRecipients(coach);if(!rows)return false;
     const ref=db().collection('week_templates_published').doc(docId(coach,week));
+    const previous=await ref.get();
     await ref.set({...payload,ownerCoachId:coach,...meta(),autoAssignNewMembers:!!scope(),recipientIds:rows.map(r=>r.id),publishedBy:root.firebase.auth().currentUser.uid,publishedAt:root.firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    const result=await deliver(coach,week,payload,rows);
-    alert(`${scope()?t('futureMembers')+'\n':''}${t('protected')} ${result.assigned} / ${result.preserved}`);return true;
+    const result=await deliver(coach,week,payload,rows,scope(),db(),()=>root.firebase.firestore.FieldValue.serverTimestamp(),previous.exists?previous.data():null);
+    alert(`${scope()?t('futureMembers')+'\n':''}${t('deliveryResult')} ${result.assigned} / ${result.updated} / ${result.preserved}`);return true;
   }
   async function mountPlanner(coach,beforeChange) {
     coach=owner()||coach;
@@ -339,6 +372,6 @@
     root.firebase.auth().onAuthStateChanged(render);
   }
 
-  const api={resolvedOwner,t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,deliverPublishedToMembers,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
+  const api={appendNewExercises,resolvedOwner,t,language,scope,docId,storageKey,meta,scopes,recipients,deliver,deliverPublishedToMembers,publish,mountPlanner,mountDashboard,mountInviteOptions,invitation,join};
   root.PACCoachScopes=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

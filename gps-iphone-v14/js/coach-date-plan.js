@@ -361,6 +361,47 @@
     }, { merge: true });
   }
 
+  async function copyWeekDialog(){
+    const sourceWeek=selectedWeekId,coach=plannerCoachId(),scopeMeta=PACCoachScopes.meta();
+    const source=await loadWeekData(sourceWeek),payload=storedPayloadFromData(source);
+    if(!payload)throw Error(ui('nothingToMove'));
+    const t=PACCoachScopes.t,dialog=document.createElement('dialog');dialog.id='copy-week-dialog';dialog.className='ud-card';
+    dialog.style.cssText='max-width:520px;width:90%;max-height:85vh;overflow:auto;background:#202020;color:#eee;border:1px solid #666;border-radius:12px';
+    const heading=document.createElement('h3');heading.textContent=t('copyWeek')+' · '+formatLongDate(sourceWeek);
+    const hint=document.createElement('p');hint.textContent=t('copyHint');const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;max-height:260px;overflow:auto';
+    const selected=new Map();
+    function addWeek(week){if(week===sourceWeek||selected.has(week))return;const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=week;label.style.cssText='display:flex;gap:10px;align-items:center';label.append(box,document.createTextNode(formatLongDate(week)+' – '+formatLongDate(sundayOfMonday(week))));list.append(label);selected.set(week,box);}
+    for(let i=1;i<=12;i++){const d=parseIsoLocal(sourceWeek);d.setDate(d.getDate()+i*7);addWeek(iso(d));}
+    const date=document.createElement('input');date.type='date';date.setAttribute('aria-label',t('addDate'));date.style.cssText='background:#333;color:#eee;color-scheme:dark;padding:8px;border:1px solid #666;border-radius:6px';
+    function button(text,click){const b=document.createElement('button');b.type='button';b.className='ud-btn ud-btn--ghost';b.textContent=text;b.onclick=click;return b;}
+    const add=button(t('addDate'),()=>{const d=parseIsoLocal(date.value);if(!d)return;d.setDate(d.getDate()-((d.getDay()+6)%7));const week=iso(d);addWeek(week);if(selected.has(week))selected.get(week).checked=true;});
+    const replaceLabel=document.createElement('label'),replace=document.createElement('input');replace.type='checkbox';replace.id='copy-replace-drafts';replaceLabel.style.cssText='display:block;margin:14px 0';replaceLabel.append(replace,document.createTextNode(' '+t('replaceDrafts')));
+    const message=document.createElement('p');message.setAttribute('role','status');
+    let busy=false;const cancel=button(t('cancel'),()=>dialog.close()),save=button(t('copyWeek'),async()=>{
+      const weeks=[...selected].filter(([,box])=>box.checked).map(([week])=>week);if(!weeks.length){message.textContent=t('chooseWeeks');return;}
+      if(busy)return;busy=true;save.disabled=cancel.disabled=true;
+      try{
+        const refs=weeks.map(week=>db.collection('week_templates_drafts').doc(PACCoachScopes.docId(coach,week,scopeMeta.scopeId||'')));
+        await db.runTransaction(async tx=>{
+          const drafts=await Promise.all(refs.map(ref=>tx.get(ref)));
+          const published=await Promise.all(weeks.map(week=>tx.get(db.collection('week_templates_published').doc(PACCoachScopes.docId(coach,week,scopeMeta.scopeId||'')))));
+          const occupied=weeks.filter((week,i)=>drafts[i].exists||published[i].exists);
+          if(occupied.length&&!replace.checked)throw Error(t('occupiedWeeks')+' '+occupied.map(formatLongDate).join(', '));
+          for(let i=0;i<weeks.length;i++){
+            const copy={};for(const mode of ['standard','custom'])if(payload[mode]){
+              const block=payload[mode],planData=JSON.parse(JSON.stringify(block.planData||{}));
+              for(const value of Object.values(planData))for(const variant of Array.isArray(value)?value:[value])for(const ex of variant?.exercises||[]){ex.planItemId='copy-'+crypto.randomUUID();delete ex.legacyProgressKey;}
+              copy[mode]={planData,microcyclePreview:JSON.parse(JSON.stringify(block.microcyclePreview||{}))};
+            }
+            tx.set(refs[i],{ownerCoachId:coach,...scopeMeta,...copy,copiedFromWeekId:sourceWeek,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+          }
+        });
+        dialog.close();await start();alert(t('copyDone')+': '+weeks.length);
+      }catch(e){message.textContent=e.message||String(e);}finally{busy=false;save.disabled=cancel.disabled=false;}
+    });
+    dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>dialog.remove());dialog.append(heading,hint,list,date,add,replaceLabel,message,save,cancel);document.body.append(dialog);dialog.showModal();
+  }
+
   function visibleMonthStart() {
     const u = new URL(window.location.href);
     const qsStart = u.searchParams.get("miniStartMonth");
@@ -410,7 +451,7 @@
     if (!actions) return;
     actions.innerHTML = `
       <button class="ud-btn" id="btn-publish-selected-week" type="button">${ui("publish")}</button>
-      <button class="ud-btn ud-btn--ghost" id="btn-move-selected-week" type="button">${ui("moveCurrent")}</button>
+      <button class="ud-btn ud-btn--ghost" id="btn-copy-selected-week" type="button">${PACCoachScopes.t("copyWeek")}</button>
       <button class="ud-btn ud-btn--ghost" id="btn-edit-selected-week" type="button">${ui("edit")}</button>
     `;
     const publishButton = document.getElementById("btn-publish-selected-week");
@@ -427,15 +468,7 @@
         alert(e.message || e);
       }
     });
-    document.getElementById("btn-move-selected-week")?.addEventListener("click", async () => {
-      try {
-        await moveSelectedToCurrentWeek(data);
-        alert(ui("moved"));
-        await start();
-      } catch (e) {
-        alert(e.message || e);
-      }
-    });
+    document.getElementById('btn-copy-selected-week')?.addEventListener('click',()=>copyWeekDialog().catch(e=>alert(e.message||e)));
     document.getElementById("btn-edit-selected-week")?.addEventListener("click", () => {
       openWeekEditor(selectedWeekId);
     });

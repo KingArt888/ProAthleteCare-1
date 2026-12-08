@@ -169,10 +169,18 @@
         const user=await tx.get(database.collection('users').doc(row.id));
         if(!user.exists||user.data().coachId!==coach)throw Error('RECIPIENT_ACCESS');
         const ref=database.collection('weekly_plans').doc(`${row.id}_${week}`), old=await tx.get(ref), data=old.exists?old.data():{};
-        if(data.planData&&Object.keys(data.planData).length)return false;
-        const mode=String(data.microcycleMode||payload.mode||'standard').toLowerCase()==='custom'?'custom':'standard';
+        const mode=String(data.sourceTemplateMode||data.microcycleMode||payload.mode||'standard').toLowerCase()==='custom'?'custom':'standard';
         const block=payload[mode]||payload;
-        tx.set(ref,{userId:row.id,weekId:week,sourceTemplateWeekId:week,sourceTemplateMode:mode,sourceTemplateId:docId(coach,week,id),sourceScopeId:id,ownerCoachId:coach,planData:block.planData||{},lastCoachEditAt:stamp(),updatedAt:stamp()},{merge:true});
+        const preview=block.microcyclePreview||payload.microcyclePreview||{};
+        const hasSchedule=Object.keys(data.microcycle||{}).length>0;
+        const schedule=Object.keys(preview).length?{microcycle:preview}:{};
+        if(data.planData&&Object.keys(data.planData).length){
+          // Repair only the missing schedule of this exact assignment; retain exercises and progress.
+          if(!hasSchedule&&data.sourceTemplateId===docId(coach,week,id)&&Object.keys(schedule).length)
+            tx.set(ref,{...schedule,updatedAt:stamp()},{merge:true});
+          return false;
+        }
+        tx.set(ref,{userId:row.id,weekId:week,sourceTemplateWeekId:week,sourceTemplateMode:mode,sourceTemplateId:docId(coach,week,id),sourceScopeId:id,ownerCoachId:coach,...(!hasSchedule?schedule:{}),planData:block.planData||{},lastCoachEditAt:stamp(),updatedAt:stamp()},{merge:true});
         return true;
       });if(result)assigned++;else preserved++;
     }return {assigned,preserved};

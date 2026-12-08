@@ -2896,6 +2896,7 @@ async function loadFromFirebase(uid) {
 
     // 3) якщо doc є — завантажуємо індивідуальні дані
     const data = doc.data() || {};
+    if(window.PACTrainingTools)data.microcycle=await PACTrainingTools.assignedSchedule(data);
     document.getElementById('weekly-plan-form').hidden=false;
     __PAC_WEEK_PLAN_CACHE__ = data;
     if (String(data?.sportType || "").trim()) {

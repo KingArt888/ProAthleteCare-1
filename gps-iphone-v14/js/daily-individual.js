@@ -3922,7 +3922,8 @@ weekData = {
 
 // 3) читаємо дані як і раніше (але тепер з fallback)
 const planData = weekData.planData || {};
-const micro = normalizeMicrocycleDays(weekData.microcycle || weekData.microcyclePreview || {});
+const assignedMicro = window.PACTrainingTools ? await PACTrainingTools.assignedSchedule(weekData) : weekData.microcycle;
+const micro = normalizeMicrocycleDays(Object.keys(assignedMicro||{}).length ? assignedMicro : weekData.microcyclePreview || {});
 window.__micro = micro;
 window.__planData = planData;
 

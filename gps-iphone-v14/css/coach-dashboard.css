@@ -42,6 +42,16 @@
 #coach-scopes-panel .scope-members:empty{display:none}
 #coach-scopes-panel .scope-members h3{font-size:14px;color:#ffc72c}
 #coach-scopes-panel .scope-members label{padding:9px 0;color:#ddd}
+#coach-scopes-panel .scope-member-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff14;padding:6px 0}
+#coach-scopes-panel .scope-member-row label{display:flex;align-items:center;min-width:0;gap:8px;flex:1;cursor:pointer}
+#coach-scopes-panel .scope-member-row strong{font-size:14px;overflow-wrap:anywhere}
+#coach-scopes-panel .scope-member-row small{display:block;color:#999;font-size:12px;overflow-wrap:anywhere}
+#coach-scopes-panel .scope-member-actions{display:flex;gap:6px;flex-shrink:0}
+#coach-scopes-panel .scope-member-actions .ud-btn{min-width:38px;min-height:38px;padding:6px 10px;text-decoration:none;text-align:center}
+#coach-scopes-panel .scope-member-row.is-removing strong{text-decoration:line-through;opacity:.55}
+#coach-scopes-panel .scope-add-members{margin:16px 0}
+#coach-scopes-panel .scope-add-members summary{cursor:pointer;color:#ffc72c;padding:8px 0}
+#coach-scopes-panel .scope-candidates{max-height:300px;overflow:auto}
 #coach-scopes-panel input[type=checkbox]{accent-color:#ffc72c;margin-right:10px;width:17px;height:17px}
 #coach-scopes-panel .scope-link input{width:100%}
 #coach-scopes-panel .scope-request{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #333;padding-top:14px}

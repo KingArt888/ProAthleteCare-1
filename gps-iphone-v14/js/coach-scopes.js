@@ -126,6 +126,12 @@
   function resolvedOwner(fallback) { return plannerOwner || fallback; }
   async function scopes(coach) { const s=await db().collection('coach_scopes').where('ownerCoachId','==',coach).get();const own=s.docs.map(d=>({id:d.id,...d.data()}));const shared=root.PACTeamStaff&&coach===root.firebase.auth().currentUser?.uid?await root.PACTeamStaff.scopes(coach):[];return [...new Map([...own,...shared].map(g=>[g.id,g])).values()]; }
   async function clients(coach) { const s=await db().collection('users').where('coachId','==',coach).get();return s.docs.filter(d=>d.data().role!=='coach').map(d=>({id:d.id,...d.data()})); }
+  words.addMembers=['Add members','Додати учасників','Mitglieder hinzufügen','Добавить участников','Añadir miembros','Adicionar membros'];
+  words.findMember=['Search by name or email','Пошук за ім’ям або email','Nach Name oder E-Mail suchen','Поиск по имени или email','Buscar por nombre o correo','Pesquisar por nome ou email'];
+  words.unnamed=['Name not set','Ім’я не вказане','Name fehlt','Имя не указано','Nombre sin indicar','Nome não definido'];
+  words.memberPlan=['Open athlete plan','Відкрити план спортсмена','Athletenplan öffnen','Открыть план спортсмена','Abrir plan del atleta','Abrir plano do atleta'];
+  words.removeMember=['Remove from this team/group on save','Прибрати з цієї команди/групи після збереження','Beim Speichern aus diesem Team/dieser Gruppe entfernen','Убрать из этой команды/группы после сохранения','Quitar de este equipo/grupo al guardar','Remover desta equipa/grupo ao guardar'];
+  function memberName(r){return [[r.firstName,r.lastName].filter(Boolean).join(' '),r.displayName,r.fullName,r.name].find(n=>typeof n==='string'&&n.trim()&&!n.includes('@'))?.trim()||t('unnamed');}
   function label(s) {return `${t(s.kind)}: ${s.name}`;}
   async function memberIds(id) { return (await db().collection('coach_scopes').doc(id).collection('members').get()).docs.map(d=>d.id); }
   async function recipients(coach,id,rows) {
@@ -145,7 +151,7 @@
     if(scope()&&!select.options.length){dialog.remove();throw Error('SCOPE_ACCESS');}
     if(scope())el('p',t('futureMembers'),dialog);
     const box=el('div',null,dialog);
-    rows.forEach(r=>{const l=el('label',null,box);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;l.append(document.createTextNode(r.displayName||r.email||r.id));});
+    rows.forEach(r=>{const l=el('label',null,box);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;l.append(document.createTextNode(memberName(r)));});
     const refresh=()=>{box.hidden=select.value!=='selected';};select.onchange=refresh;refresh();
     return new Promise(resolve=>{let settled=false;const finish=v=>{if(settled)return;settled=true;dialog.close();dialog.remove();resolve(v);};
       dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
@@ -204,7 +210,7 @@
     if(scope()){
       const summary=el('details',null,host),heading=el('summary',t('members'),summary);
       try{const ids=new Set(await memberIds(scope()));heading.textContent=`${t('members')} (${ids.size})`;
-        const rows=await clients(plannerOwner);for(const row of rows.filter(r=>ids.has(r.id)))el('p',row.displayName||[row.firstName,row.lastName].filter(Boolean).join(' ')||row.email||row.id,summary);
+        const rows=await clients(plannerOwner);for(const row of rows.filter(r=>ids.has(r.id)))el('p',memberName(row),summary);
         if(!ids.size)el('p',t('empty'),summary);
       }catch(e){el('p',t('unavailable'),summary).setAttribute('role','alert');}
     }
@@ -268,9 +274,20 @@
           if(root.PACTeamStaff)await root.PACTeamStaff.mount(members,chosen,()=>render(id));
         }else if(chosen?.teamId){const team=list.find(s=>s.id===chosen.teamId);if(team)button(label(team),members,()=>render(team.id));parent.value=chosen.teamId;}
         plan.href=`coach-week-editor.html?scope=${encodeURIComponent(id)}`;invite.disabled=true;let ids;try{ids=new Set(await memberIds(id));}catch(e){el('p',t('unavailable'),members).setAttribute('role','alert');return;}finally{invite.disabled=false;}if(choose.value!==id)return;
-        el('h3',t('members'),members);if(!rows.length)el('p',t('empty'),members);
-        rows.forEach(r=>{const l=el('label',null,members);l.style.display='block';const c=el('input',null,l);c.type='checkbox';c.value=r.id;c.checked=ids.has(r.id);l.append(document.createTextNode(r.displayName||r.email||r.id));});
-        button(t('save'),members,async()=>{for(const c of members.querySelectorAll('input')){const ref=db().collection('coach_scopes').doc(id).collection('members').doc(c.value);if(c.checked){if(!ids.has(c.value))await ref.set({userId:c.value});const group=list.find(s=>s.id===id);if(group.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(c.value).set({userId:c.value});}if(!c.checked&&ids.has(c.value)){for(const group of list.filter(s=>s.teamId===id))await db().collection('coach_scopes').doc(group.id).collection('members').doc(c.value).delete();await ref.delete();}}await deliverPublishedToMembers(coach,Array.from(members.querySelectorAll('input:checked')).map(c=>c.value),[id,chosen.teamId]);await choose.onchange();});
+        el('h3',`${t('members')} (${ids.size})`,members);
+        const roster=el('div',null,members);roster.className='scope-roster';if(!ids.size)el('p',t('empty'),roster);
+        const add=el('details',null,members);add.className='scope-add-members';el('summary',t('addMembers'),add);
+        const search=el('input',null,add);search.type='search';search.placeholder=t('findMember');search.setAttribute('aria-label',t('findMember'));
+        const candidates=el('div',null,add);candidates.className='scope-candidates';
+        rows.slice().sort((a,b)=>memberName(a).localeCompare(memberName(b))).forEach(r=>{
+          const current=ids.has(r.id),line=el('div',null,current?roster:candidates);line.className='scope-member-row';line.dataset.search=[memberName(r),r.email].join(' ').toLowerCase();
+          const l=el('label',null,line),c=el('input',null,l);c.type='checkbox';c.dataset.scopeMember='';c.value=r.id;c.checked=current;
+          const identity=el('span',null,l);el('strong',memberName(r),identity);if(memberName(r)===t('unnamed'))el('small',r.email||r.id,identity);
+          c.onchange=()=>line.classList.toggle('is-removing',current&&!c.checked);
+          if(current){const actions=el('div',null,line);actions.className='scope-member-actions';const link=el('a','↗',actions);link.className='ud-btn';link.title=t('memberPlan');link.setAttribute('aria-label',t('memberPlan')+' · '+memberName(r));const url=new URL('weekly-individual.html',location.href);url.searchParams.set('userId',r.id);url.searchParams.set('fromCoach','1');for(const key of ['asAdmin','coachId']){const value=new URLSearchParams(location.search).get(key);if(value)url.searchParams.set(key,value);}link.href=url.toString();const remove=button('×',actions,()=>{c.checked=!c.checked;c.onchange();});remove.title=t('removeMember');remove.setAttribute('aria-label',t('removeMember')+' · '+memberName(r));}
+        });
+        search.oninput=()=>{const q=search.value.trim().toLowerCase();candidates.querySelectorAll('.scope-member-row').forEach(line=>line.hidden=!line.dataset.search.includes(q));};
+        button(t('save'),members,async()=>{for(const c of members.querySelectorAll('[data-scope-member]')){const ref=db().collection('coach_scopes').doc(id).collection('members').doc(c.value);if(c.checked){if(!ids.has(c.value))await ref.set({userId:c.value});const group=list.find(s=>s.id===id);if(group.teamId)await db().collection('coach_scopes').doc(group.teamId).collection('members').doc(c.value).set({userId:c.value});}if(!c.checked&&ids.has(c.value)){for(const group of list.filter(s=>s.teamId===id))await db().collection('coach_scopes').doc(group.id).collection('members').doc(c.value).delete();await ref.delete();}}await deliverPublishedToMembers(coach,Array.from(members.querySelectorAll('[data-scope-member]:checked')).map(c=>c.value),[id,chosen.teamId]);await choose.onchange();});
       };
       await choose.onchange();
       const pending=await db().collection('coach_join_requests').where('ownerCoachId','==',coach).get();

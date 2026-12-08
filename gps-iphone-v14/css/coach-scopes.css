@@ -8,3 +8,6 @@
 .coach-planning-scope details{max-height:180px;overflow:auto;margin-top:6px}
 .coach-planning-scope summary{cursor:pointer}
 .coach-planning-scope details p{margin:8px 0;font-size:.9em}
+
+/* These controls are inserted after the dashboard reveal animation has run. */
+.ud-card.coach-planning-scope,dialog.ud-card[open]{opacity:1;transform:none}

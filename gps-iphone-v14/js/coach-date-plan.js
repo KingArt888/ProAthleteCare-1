@@ -240,7 +240,8 @@
 
   function blockFromDoc(doc, mode) {
     if (!doc) return null;
-    if (doc[mode]) return doc[mode];
+    if (doc.standard || doc.custom) return doc[mode] || null;
+    if (mode !== (doc.mode === "custom" ? "custom" : "standard")) return null;
     if (doc.planData || doc.microcyclePreview) {
       return { planData: doc.planData || {}, microcyclePreview: doc.microcyclePreview || {} };
     }
@@ -363,11 +364,12 @@
 
   async function copyWeekDialog(){
     const sourceWeek=selectedWeekId,coach=plannerCoachId(),scopeMeta=PACCoachScopes.meta();
+    visibleWeeks.delete(sourceWeek);
     const source=await loadWeekData(sourceWeek),payload=storedPayloadFromData(source);
     if(!payload)throw Error(ui('nothingToMove'));
     const t=PACCoachScopes.t,dialog=document.createElement('dialog');dialog.id='copy-week-dialog';dialog.className='ud-card';
     dialog.style.cssText='max-width:520px;width:90%;max-height:85vh;overflow:auto;background:#202020;color:#eee;border:1px solid #666;border-radius:12px';
-    const heading=document.createElement('h3');heading.textContent=t('copyWeek')+' · '+formatLongDate(sourceWeek);
+    const heading=document.createElement('h3');heading.textContent=t('copyWeek')+' · '+(document.querySelector('.coach-planning-scope select')?.selectedOptions[0]?.textContent||'')+' · '+formatLongDate(sourceWeek);
     const hint=document.createElement('p');hint.textContent=t('copyHint');const list=document.createElement('div');list.style.cssText='display:grid;gap:8px;max-height:260px;overflow:auto';
     const selected=new Map();
     function addWeek(week){if(week===sourceWeek||selected.has(week))return;const label=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.value=week;label.style.cssText='display:flex;gap:10px;align-items:center';label.append(box,document.createTextNode(formatLongDate(week)+' – '+formatLongDate(sundayOfMonday(week))));list.append(label);selected.set(week,box);}
@@ -623,6 +625,7 @@
 
         row.addEventListener("click", () => {
           selectedWeekId = monISO;
+          const url=new URL(location.href);url.searchParams.set("weekId",monISO);history.replaceState({},"",url.toString());
           renderCalendar(months);
           renderSelectedWeek().catch(console.error);
         });

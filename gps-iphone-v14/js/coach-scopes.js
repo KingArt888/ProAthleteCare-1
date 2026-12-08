@@ -246,7 +246,7 @@
     const list=await scopes(coach);if(scope()&&!list.some(s=>s.id===scope()))throw Error('SCOPE_ACCESS');
     plannerOwner=list.find(g=>g.id===scope())?.ownerCoachId || coach;
     const host=el('section',null);host.className='ud-card coach-planning-scope';const l=el('label',t('title')+' ',host),s=el('select',null,l);
-    option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();const actions=document.getElementById('btn-publish')?.parentElement;if(actions){actions.classList.add('coach-planning-actions');actions.append(host);}else{const history=document.getElementById('week-history-mini');if(history)history.after(host);else document.querySelector('main').append(host);}
+    option(s,'',t('default'));list.forEach(g=>option(s,g.id,label(g)));s.value=scope();const actions=document.getElementById('btn-publish')?.parentElement;if(actions){actions.classList.add('coach-planning-actions');actions.append(host);}else{const history=document.getElementById('week-history-mini');if(history)history.before(host);else document.querySelector('main').append(host);}
     if(plannerOwner!==root.firebase.auth().currentUser?.uid)el('p',root.PACTeamStaff.t('hint'),host);
     if(scope()){
       const summary=el('details',null,host),heading=el('summary',t('members'),summary);

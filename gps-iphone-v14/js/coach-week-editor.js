@@ -1262,7 +1262,7 @@ function renderExercisesByStatus(dayIndex, status) {
     const next=getPlanDataFromLocal(),variant=editableCoachVariant(next,status,dayIndex);
     if(value)variant.trainingFormat=value;else delete variant.trainingFormat;
     setPlanDataToLocal(next);syncPlanDataToFirebase();updateCycleColors();
-  }:null);
+  }:null,status==='TRAIN'&&!Array.from(document.querySelectorAll('.activity-type-select')).some(s=>s.value==='MATCH'));
 
   const exercises = Array.isArray(planObj.exercises) ? planObj.exercises.filter(ex=>window.PACExerciseContent?.isAvailable(ex)!==false) : [];
 

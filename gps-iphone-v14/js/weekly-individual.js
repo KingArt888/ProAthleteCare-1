@@ -3977,7 +3977,7 @@ window.PACTrainingTools?.dayFormat(document.querySelectorAll('#md-colors-row .cy
   const next=ensureStatusPlansExist(getWeekFinalStatuses()),variant=getPlanVariant(next,status,formatOccurrence);
   if(!variant)return;if(value)variant.trainingFormat=value;else delete variant.trainingFormat;
   localStorage.setItem(STORAGE_KEY,JSON.stringify(next));updateCycleColors();schedulePlanSave();
-}:null);
+}:null,status==='TRAIN'&&!Array.from(document.querySelectorAll('.activity-type-select')).some(s=>s.value==='MATCH'));
 
 // ✅ день REST — без вправ
 if (finalStatus === "REST") {

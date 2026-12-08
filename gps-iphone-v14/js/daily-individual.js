@@ -3978,7 +3978,7 @@ CURRENT_VARIANT_INDEX = occ;
 if (!currentPlan) { currentPlan = getPlanVariant(planData, "TRAIN", 0); CURRENT_VARIANT_KEY = "TRAIN"; CURRENT_VARIANT_INDEX = 0; }
 if (!currentPlan) { currentPlan = getPlanVariant(planData, "MD", 0); CURRENT_VARIANT_KEY = "MD"; CURRENT_VARIANT_INDEX = 0; }
 if (!currentPlan) currentPlan = { exercises: [] };
-window.PACTrainingTools?.dayFormat(document.getElementById('status-pill')?.parentElement,mdStatus==='REST'?'':currentPlan.trainingFormat,null);
+window.PACTrainingTools?.dayFormat(document.getElementById('status-pill')?.parentElement,mdStatus==='REST'?'':currentPlan.trainingFormat,null,mdStatus==='TRAIN'&&!Object.values(activityData).includes('MATCH')&&!weekStatuses.some(s=>String(s).startsWith('MD')));
 window.__dailyCurrentExercises = Array.isArray(currentPlan.exercises) ? currentPlan.exercises.filter(ex=>window.PACExerciseContent?.isAvailable(ex)!==false) : [];
 
 DONE_EXERCISES_MAP = await loadDailyProgress(effectiveUserId, weekId, todayIdx);

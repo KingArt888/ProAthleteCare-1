@@ -5,3 +5,8 @@
 .pac-week-navigation input{font-size:.85rem;max-width:100%}
 #weekly-plan-form .activity-type-select{color-scheme:dark;background:#333;color:#eee;border:1px solid #666;border-radius:6px;padding:8px;max-width:100%;font:inherit}
 #weekly-plan-form .pac-day-format,.pac-day-format{display:inline-block;vertical-align:middle;box-sizing:border-box;max-width:116px;margin:3px 0 3px 6px;padding:3px 5px;border:1px solid #555;border-radius:5px;background:#242424;color:#ddd;color-scheme:dark;font:600 10px/1.3 sans-serif;min-height:24px}
+
+/* Location colors apply only to TRAIN in a week without a match microcycle. */
+[data-training-format="gym"]{background:#315c9b!important;color:#fff!important;border-color:#648bc3!important}
+[data-training-format="outdoor"]{background:#276747!important;color:#fff!important;border-color:#589d77!important}
+[data-training-format="mixed"]{background:#65508e!important;color:#fff!important;border-color:#9580bd!important}

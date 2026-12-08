@@ -1868,16 +1868,17 @@ async function renderIncomingTraining(){
   }}catch(e){const note=document.createElement('p');note.textContent=api.t('failed');note.setAttribute('role','alert');host.append(note);}
 }
 
+function personalPlanDate(dateId){return String(dateId).split('-').reverse().join('.');}
 function renderPersonalWeekDates(){
   const api=window.PACTrainingTools;if(!api||!currentWeekId)return;
   let host=document.getElementById('personal-week-navigation');
-  if(!host){host=document.createElement('nav');host.id='personal-week-navigation';host.className='pac-week-navigation';document.getElementById('weekly-athlete-context')?.after(host);}
+  if(!host){host=document.createElement('nav');host.id='personal-week-navigation';host.className='pac-week-navigation';document.getElementById('weekly-plan-form')?.before(host);}
   host.replaceChildren();
   const go=async value=>{try{if(window.canCoachEdit||window.isAdmin)await safePlanWriteOnly();const url=new URL(location.href);url.searchParams.set('weekId',api.monday(value));location.href=url.toString();}catch(e){weeklySaveStatus('error',()=>go(value));}};
-  for(const [key,value]of [['prev',api.date(currentWeekId,-7)],['today',api.iso(new Date())],['next',api.date(currentWeekId,7)]]){const b=document.createElement('button');b.type='button';b.textContent=api.t(key);b.onclick=()=>go(value);host.append(b);}
+  const label=document.createElement('strong');label.textContent=`${personalPlanDate(currentWeekId)} – ${personalPlanDate(api.date(currentWeekId,6))}`;host.append(label);
+  for(const [key,value]of [['prev',api.date(currentWeekId,-7)],['today',api.iso(new Date())],['next',api.date(currentWeekId,7)]]){const b=document.createElement('button');b.type='button';b.textContent=key==='prev'?'‹':key==='next'?'›':api.t(key);b.setAttribute('aria-label',api.t(key));b.title=api.t(key);b.onclick=()=>go(value);host.append(b);}
   const picker=document.createElement('input');picker.type='date';picker.value=currentWeekId;picker.setAttribute('aria-label',wt('planTitle'));picker.onchange=()=>{if(picker.value)go(picker.value);};host.append(picker);
-  const label=document.createElement('strong');label.textContent=`${weeklyDateLabel(currentWeekId)} – ${weeklyDateLabel(api.date(currentWeekId,6))} · ${currentWeekId.slice(0,4)}`;host.append(label);
-  for(let i=0;i<7;i++){const th=document.getElementById('weekly-day-'+i);if(!th)continue;th.querySelector('time')?.remove();const time=document.createElement('time');time.className='pac-day-date';time.dateTime=api.date(currentWeekId,i);time.textContent=weeklyDateLabel(time.dateTime);th.append(time);}
+  getWeeklyDayShortNames().forEach((name,i)=>{const th=document.getElementById('weekly-day-'+i);if(th)th.textContent=`${name} · ${personalPlanDate(api.date(currentWeekId,i))}`;});
 }
 
 function weeklyDateLabel(dateId) {
@@ -3915,7 +3916,7 @@ const finalStatus =
       titleEl.innerHTML =
         `<span class="md-status-label ${style.colorClass}">
           ${statusDisplayName(finalStatus)}
-        </span> (${dayNamesShort[idx]}) <time class="pac-day-date" datetime="${weeklyDateByIndex(currentWeekId,idx)}">${weeklyDateLabel(weeklyDateByIndex(currentWeekId,idx))}</time>`;
+        </span> (${dayNamesShort[idx]} · ${personalPlanDate(weeklyDateByIndex(currentWeekId,idx))})`;
     }
   }
 

@@ -3548,7 +3548,7 @@ function compactWeeklyPlanVariant(variant) {
   const exercises = Array.isArray(source.exercises)
     ? source.exercises.map(compactWeeklyExercise).filter(Boolean)
     : [];
-  return { exercises };
+  return { exercises, ...(['GYM','OUTDOOR','GYM + OUTDOOR'].includes(source.trainingFormat)?{trainingFormat:source.trainingFormat}:{}) };
 }
 
 function compactWeeklyPlanDataForFirestore(planData) {
@@ -3972,6 +3972,12 @@ const data = ensureStatusPlansExist(weekStatuses && weekStatuses.length ? weekSt
 
 
 const finalStatus = status;
+const formatOccurrence=getStatusOccurrenceIndex(dayIndex,weekStatuses,status),formatPlan=getPlanVariant(data,status,formatOccurrence);
+window.PACTrainingTools?.dayFormat(document.querySelectorAll('#md-colors-row .cycle-day')[dayIndex],status==='REST'?'':formatPlan?.trainingFormat,(window.canCoachEdit||window.isAdmin)&&status!=='REST'?value=>{
+  const next=ensureStatusPlansExist(getWeekFinalStatuses()),variant=getPlanVariant(next,status,formatOccurrence);
+  if(!variant)return;if(value)variant.trainingFormat=value;else delete variant.trainingFormat;
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(next));updateCycleColors();schedulePlanSave();
+}:null);
 
 // ✅ день REST — без вправ
 if (finalStatus === "REST") {

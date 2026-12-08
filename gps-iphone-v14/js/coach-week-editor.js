@@ -1257,6 +1257,12 @@ function renderExercisesByStatus(dayIndex, status) {
 
   const variantIndex = coachVariantIndex(dayIndex, status);
   const planObj = (Array.isArray(rawPlan) ? rawPlan[variantIndex] : variantIndex === 0 ? rawPlan : null) || { exercises: [] };
+  const formatCell=document.querySelectorAll('#md-colors-row .cycle-day')[dayIndex];
+  window.PACTrainingTools?.dayFormat(formatCell,status==='REST'?'':planObj.trainingFormat,window.canEditWeek&&status!=='REST'?value=>{
+    const next=getPlanDataFromLocal(),variant=editableCoachVariant(next,status,dayIndex);
+    if(value)variant.trainingFormat=value;else delete variant.trainingFormat;
+    setPlanDataToLocal(next);syncPlanDataToFirebase();updateCycleColors();
+  }:null);
 
   const exercises = Array.isArray(planObj.exercises) ? planObj.exercises.filter(ex=>window.PACExerciseContent?.isAvailable(ex)!==false) : [];
 

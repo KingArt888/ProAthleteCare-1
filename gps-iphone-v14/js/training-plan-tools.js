@@ -4,6 +4,7 @@
     cardio:['Run / cycling','Біг / велосипед','Laufen / Radfahren','Бег / велосипед','Carrera / ciclismo','Corrida / ciclismo'],
     running:['Running','Біг','Laufen','Бег','Carrera','Corrida'],cycling:['Cycling','Велосипед','Radfahren','Велосипед','Ciclismo','Ciclismo'],
     walking:['Walking','Ходьба','Gehen','Ходьба','Caminata','Caminhada'],category:['Cardio','Кардіо','Cardio','Кардио','Cardio','Cardio'],
+    format:['Training format','Формат тренування','Trainingsformat','Формат тренировки','Formato de entrenamiento','Formato de treino'],
     minutes:['Time (minutes)','Час (хвилини)','Zeit (Minuten)','Время (минуты)','Tiempo (minutos)','Tempo (minutos)'],
     km:['Distance (km, optional)','Дистанція (км, необов’язково)','Distanz (km, optional)','Дистанция (км, необязательно)','Distancia (km, opcional)','Distância (km, opcional)'],
     add:['Add','Додати','Hinzufügen','Добавить','Añadir','Adicionar'],cancel:['Cancel','Скасувати','Abbrechen','Отмена','Cancelar','Cancelar'],
@@ -48,5 +49,11 @@
     const b=document.createElement('button');b.type='button';b.className='gold-button';b.textContent=t('move');area.append(b);
     b.onclick=()=>{const dialog=document.createElement('dialog');dialog.className='pac-training-dialog';const form=document.createElement('form'),input=document.createElement('input');input.type='date';input.required=true;input.value=scheduled||date(week,day);input.setAttribute('aria-label',t('moved'));const save=document.createElement('button');save.type='submit';save.textContent=t('move');const cancel=document.createElement('button');cancel.type='button';cancel.textContent=t('cancel');cancel.onclick=()=>dialog.close();const error=document.createElement('p');error.setAttribute('role','alert');form.append(input,save,cancel,error);dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();form.onsubmit=async e=>{e.preventDefault();if(!form.reportValidity())return;save.disabled=true;try{await move(uid,week,day,input.value);await after();dialog.close();}catch(e){error.textContent=t('failed');save.disabled=false;}};};
   }
-  root.PACTrainingTools={t,iso,date,monday,cardioButton,weeks,appointments,move,moveButton,dailyLink};
+  function dayFormat(host,value,onchange){
+    if(!host)return;host.querySelector('.pac-day-format')?.remove();const valid=['GYM','OUTDOOR','GYM + OUTDOOR'];value=valid.includes(value)?value:'';
+    if(!onchange&&!value)return;const node=document.createElement(onchange?'select':'span');node.className='pac-day-format';node.setAttribute('aria-label',t('format'));node.title=t('format');
+    if(onchange){for(const v of ['',...valid])node.add(new Option(v||'—',v));node.value=value;node.onchange=()=>onchange(node.value);node.onclick=e=>e.stopPropagation();}
+    else node.textContent=value;host.append(node);
+  }
+  root.PACTrainingTools={t,iso,date,monday,cardioButton,weeks,appointments,move,moveButton,dailyLink,dayFormat};
 })(window);

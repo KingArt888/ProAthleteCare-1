@@ -471,6 +471,8 @@
         const date = new Date(weekStart);
         date.setDate(weekStart.getDate() + idx);
         const dayStatus = statuses[idx];
+        const formatRaw=block.planData?.[`status_plan_${dayStatus}`],formatIndex=statuses.slice(0,idx).filter(s=>s===dayStatus).length;
+        const format=(Array.isArray(formatRaw)?formatRaw[formatIndex]:formatIndex===0?formatRaw:null)?.trainingFormat;
         const exercises = planForStatus(block.planData || {}, dayStatus, statuses.slice(0, idx).filter(s => s === dayStatus).length);
         const names = exercises.slice(0, 2).map((ex) => escapeHtml(ex.name || ex.title || "Exercise"));
         const namesHtml = names.length ? names.join(" · ") : escapeHtml(ui("noPlan"));
@@ -478,7 +480,7 @@
           <div style="display:grid;grid-template-columns:86px 62px minmax(120px,1fr) minmax(140px,2fr);gap:8px;align-items:center;border-bottom:1px solid #1f1f1f;padding:7px 0;min-width:0;">
             <strong style="color:#eee;font-size:.82rem;">${escapeHtml(formatShortDate(date))}</strong>
             <span style="color:#f4c62d;font-size:.76rem;font-weight:900;">${escapeHtml(dayStatus)}</span>
-            <span style="color:#b7b7b7;font-size:.78rem;">${escapeHtml(previewDayNames[idx] || day.label)} · ${escapeHtml(dayPurpose(dayStatus))}</span>
+            <span style="color:#b7b7b7;font-size:.78rem;">${escapeHtml(previewDayNames[idx] || day.label)} · ${escapeHtml(dayPurpose(dayStatus))}${dayStatus!=='REST'&&['GYM','OUTDOOR','GYM + OUTDOOR'].includes(format)?' · '+escapeHtml(format):''}</span>
             <div style="color:#aaa;font-size:.78rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${namesHtml}</div>
           </div>`;
       }).join("");

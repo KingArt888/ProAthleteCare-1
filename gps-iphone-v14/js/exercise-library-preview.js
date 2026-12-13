@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const $=id=>document.getElementById(id),api=window.PACExerciseContent;
- const exercises=Object.values(window.EXERCISE_LIBRARY).flatMap(s=>Object.values(s).flatMap(c=>c.exercises||[]));
+ const exercises=Object.values(window.EXERCISE_LIBRARY).flatMap(s=>Object.values(s).flatMap(c=>c.exercises||[])).filter(e=>!e.cardioTemplate);
  const dialog=$('demo');let activeVideo=null;
  function open(ex){
   $('demo-title').textContent=ex.name_i18n.uk;$('demo-muscles').textContent=ex.description_i18n.uk;

@@ -3975,9 +3975,7 @@ let currentPlan = mdStatus === "REST" ? { exercises: [] } : getPlanVariant(planD
 CURRENT_VARIANT_KEY = mdStatus;
 CURRENT_VARIANT_INDEX = occ;
 
-// Keep the legacy fallback for missing training variants only.
-if (!currentPlan) { currentPlan = getPlanVariant(planData, "TRAIN", 0); CURRENT_VARIANT_KEY = "TRAIN"; CURRENT_VARIANT_INDEX = 0; }
-if (!currentPlan) { currentPlan = getPlanVariant(planData, "MD", 0); CURRENT_VARIANT_KEY = "MD"; CURRENT_VARIANT_INDEX = 0; }
+// Keep a day without an assigned variant empty, as Weekly does.
 if (!currentPlan) currentPlan = { exercises: [] };
 window.PACTrainingTools?.dayFormat(document.getElementById('status-pill')?.parentElement,mdStatus==='REST'?'':currentPlan.trainingFormat,null,mdStatus==='TRAIN'&&!Object.values(activityData).includes('MATCH')&&!weekStatuses.some(s=>String(s).startsWith('MD')));
 window.__dailyCurrentExercises = Array.isArray(currentPlan.exercises) ? currentPlan.exercises.filter(ex=>window.PACExerciseContent?.isAvailable(ex)!==false) : [];

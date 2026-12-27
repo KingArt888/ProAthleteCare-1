@@ -3971,11 +3971,11 @@ if (adviceSpan) {
 const weekStatuses = buildWeekStatusesFromMicro(micro);
 const occ = getStatusOccurrenceIndex(todayIdx, weekStatuses, mdStatus);
 
-let currentPlan = getPlanVariant(planData, mdStatus, occ);
+let currentPlan = mdStatus === "REST" ? { exercises: [] } : getPlanVariant(planData, mdStatus, occ);
 CURRENT_VARIANT_KEY = mdStatus;
 CURRENT_VARIANT_INDEX = occ;
 
-// fallback якщо цей variant ще пустий
+// Keep the legacy fallback for missing training variants only.
 if (!currentPlan) { currentPlan = getPlanVariant(planData, "TRAIN", 0); CURRENT_VARIANT_KEY = "TRAIN"; CURRENT_VARIANT_INDEX = 0; }
 if (!currentPlan) { currentPlan = getPlanVariant(planData, "MD", 0); CURRENT_VARIANT_KEY = "MD"; CURRENT_VARIANT_INDEX = 0; }
 if (!currentPlan) currentPlan = { exercises: [] };
